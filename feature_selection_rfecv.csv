@@ -1,0 +1,50 @@
+Feature,RFECV_Rank,RFECV_Selected
+PM2.5 (ug/m3),1,True
+PM10 (ug/m3),1,True
+PM25_PM10_ratio,1,True
+Ozone (ug/m3),1,True
+AQI_rolling_std_3h,1,True
+RH (%),1,True
+AQI_rolling_mean_3h,1,True
+BP (mmHg),1,True
+AQI_rolling_mean_24h,2,False
+Temp_Humidity_interaction,3,False
+AQI_rolling_std_6h,4,False
+CO (mg/m3),5,False
+SO2 (ug/m3),6,False
+dayofyear,7,False
+NOx (ppb),8,False
+AQI_rolling_std_24h,9,False
+AQI_lag_6h,10,False
+SR (W/mt2),11,False
+AQI_rolling_mean_12h,12,False
+AQI_rolling_std_12h,13,False
+AQI_lag_1h,14,False
+Temp (degree C),15,False
+AQI_lag_12h,16,False
+AQI_lag_24h,17,False
+WD_cos,18,False
+WD_sin,19,False
+Benzene (ug/m3),20,False
+day,21,False
+Wind_Pressure_interaction,22,False
+AT (degree C),23,False
+NH3 (ug/m3),24,False
+AQI_lag_3h,25,False
+NO2 (ug/m3),26,False
+Toluene (ug/m3),27,False
+NO (ug/m3),28,False
+WD (degree),29,False
+Xylene (ug/m3),30,False
+VWS (m/s),31,False
+AQI_rolling_mean_6h,32,False
+WS (m/s),33,False
+month,34,False
+TOT-RF (mm),35,False
+dayofweek,36,False
+season,37,False
+RF (mm),38,False
+quarter,39,False
+is_weekend,40,False
+is_night,41,False
+hour,42,False

@@ -1,0 +1,56 @@
+
+======================================================================
+FEATURE SELECTION ANALYSIS - SUMMARY REPORT
+======================================================================
+
+📊 DATASET INFORMATION:
+   - Total Samples: 2165
+   - Original Features: 49
+   - Target Variable: AQI
+
+🔍 FEATURE SELECTION METHODS APPLIED:
+
+1. MUTUAL INFORMATION (MI)
+   - Measures statistical dependence between features and target
+   - Top 5: PM10 (ug/m3), PM2.5 (ug/m3), AQI_rolling_mean_3h, AQI_lag_1h, AQI_rolling_mean_6h
+
+2. RANDOM FOREST IMPORTANCE
+   - Tree-based feature importance (Mean Decrease in Impurity)
+   - Top 5: PM10 (ug/m3), PM2.5 (ug/m3), AQI_rolling_mean_3h, Ozone (ug/m3), PM25_PM10_ratio
+
+3. SHAP VALUES
+   - Game theory approach to feature contribution
+   - Top 5: PM10 (ug/m3), PM2.5 (ug/m3), AQI_rolling_mean_3h, Ozone (ug/m3), BP (mmHg)
+
+4. RFECV (Recursive Feature Elimination with CV)
+   - Iteratively removes features based on importance
+   - Features selected: 8
+   - CV Score (best): 0.9731
+
+5. BORUTA ALGORITHM
+   - Statistical test for feature relevance
+   - Status: ❌ Not installed
+   - Features selected: N/A
+
+📈 CONSENSUS RANKING:
+   - Method: Average importance from MI, RF, and SHAP
+   - Top 5: PM10 (ug/m3), PM2.5 (ug/m3), AQI_rolling_mean_3h, AQI_lag_1h, AQI_rolling_mean_6h
+
+✅ OPTIMAL FEATURE SET (Selected):
+   - Selection: Top 40% by Consensus Score
+   - Features: 20 out of 49
+   - Reduction: 59.2% fewer features
+
+📁 OUTPUT FILES GENERATED:
+   ✓ air_quality_features_optimized.csv (optimized dataset)
+   ✓ feature_importance_consensus.csv (consensus rankings)
+   ✓ feature_importance_mutual_information.csv (MI scores)
+   ✓ feature_importance_random_forest.csv (RF importance)
+   ✓ feature_importance_shap.csv (SHAP values)
+   ✓ feature_selection_rfecv.csv (RFECV results)
+   
+   ✓ plot_01_consensus_importance.png (Top 25 features)
+   ✓ plot_02_method_comparison.png (4-method comparison)
+   ✓ plot_03_feature_count_comparison.png (Feature counts)
+
+======================================================================
