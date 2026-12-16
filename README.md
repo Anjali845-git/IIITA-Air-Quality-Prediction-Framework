@@ -28,6 +28,23 @@ End-to-end machine learning on 7 years of daily air quality and weather data, fr
 - **SHAP** explainability, residual analysis and an Optuna tuning check
 - **Interactive Streamlit app** to pick a day, change its readings and see the estimate respond
 
+## 🖥️ Streamlit app
+
+An interactive dashboard built with Streamlit on top of the trained models ([`streamlit_aqi_app.py`](streamlit_aqi_app.py)).
+
+| Page | What you can do |
+|---|---|
+| 🎯 **Predict** | Pick a day and one of 6 models, adjust pollutant and weather readings, and compare the predicted AQI with the recorded one |
+| 📈 **Model Comparison** | See all 10 models ranked, with R² and RMSE charts |
+| 📊 **Dashboard** | Browse model comparison, actual vs predicted, residual and SHAP plots |
+| 📋 **About** | Read a short summary of the data, method and results |
+
+Run it locally (after installing the requirements, see [Quick start](#-quick-start)):
+
+```bash
+streamlit run streamlit_aqi_app.py
+```
+
 ## 📊 Results
 
 Mean test scores across folds ([full table](results/06_final_model_ranking.csv)).
