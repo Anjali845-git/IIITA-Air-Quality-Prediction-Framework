@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import live  # noqa: E402
 from aqi import AQI_LEVELS, category, particulate_aqi  # noqa: E402
 
-st.set_page_config(page_title="Hyderabad AQI Prediction", page_icon="🌍", layout="wide")
+st.set_page_config(page_title="Air Quality Outlook", page_icon="🌍", layout="wide")
 
 MODEL_FILES = {
     "Extra Trees": "extra_trees",
@@ -80,8 +80,8 @@ def scale_figure(aqi):
 
 
 @st.cache_data(ttl=3600, show_spinner="Fetching the latest data…")
-def load_outlook():
-    return live.outlook()
+def load_outlook(name):
+    return live.outlook(live.load_cities()[name])
 
 
 def clock(time):
@@ -89,44 +89,54 @@ def clock(time):
 
 
 def page_live():
-    st.header("Live outlook for Hyderabad")
+    name = st.selectbox("City", list(live.load_cities()))
+    city = live.load_cities()[name]
+    st.header(f"Live outlook for {name}")
     try:
-        daily, hourly = load_outlook()
+        daily, hourly = load_outlook(name)
     except Exception:  # network or provider problem: the other pages still work
         daily = pd.DataFrame()
     if len(daily) < 2:
         st.warning("The live data service is not responding. Please try again later.")
         return
 
-    error = live.load_calibration()["error_80"]
-    for column, (day, row), name in zip(st.columns(len(daily)), daily.iterrows(),
-                                        ["Today", "Tomorrow", "Day after"]):
-        column.metric(f"{name}, {day:%d %b}", f"{row['aqi']:.0f}")
+    for column, (day, row), label in zip(st.columns(len(daily)), daily.iterrows(),
+                                         ["Today", "Tomorrow", "Day after"]):
+        column.metric(f"{label}, {day:%d %b}", f"{row['aqi']:.0f}")
         column.markdown(f"**{category(row['aqi'])}**  \nLikely {row['low']:.0f} to {row['high']:.0f}")
 
-    tomorrow = daily.index[1]
+    tomorrow, row = daily.index[1], daily.iloc[1]
     st.subheader("Planning tomorrow")
-    st.info(live.ADVICE[category(daily["aqi"].iloc[1])])
-    window = live.cleanest_window(hourly, tomorrow)
-    if window is not None:
-        st.success(f"Cleanest 3 hours between 5 am and 9 pm: "
-                   f"**{clock(window)} to {clock(window + pd.Timedelta(hours=3))}**")
-    st.caption("Relative PM2.5 level by hour tomorrow (uncorrected model values, so compare hours, not amounts)")
+    if row["alert"]:
+        st.error(f"**Bad air risk.** The estimate is {row['aqi']:.0f} but it could reach {row['high']:.0f}. "
+                 f"{live.ADVICE['Poor']}")
+    else:
+        st.info(live.ADVICE[category(row["aqi"])])
+    best = live.best_window(hourly, tomorrow)
+    if best:
+        when = f"**{clock(best['start'])} to {clock(best['start'] + pd.Timedelta(hours=3))}**"
+        if not best["comfortable"]:
+            st.warning(f"Every slot is very hot or likely to be rainy. Cleanest air: {when}")
+        else:
+            st.success(f"Best time to go out: {when}, when the air should be cleanest")
+        if "best_time_check" in city:
+            st.caption(city["best_time_check"])
+    st.caption("Relative PM2.5 by hour tomorrow (uncorrected, so compare hours, not amounts)")
     hours = hourly.loc[str(tomorrow.date()), "pm2_5"]
     st.bar_chart(pd.DataFrame({"Level": hours.to_numpy()}, index=hours.index.hour), height=220)
 
     st.subheader("How accurate is this?")
-    st.markdown(f"The live feed is a global model that reads far below recorded levels in Hyderabad, so it is "
-                f"corrected using this project's data. On later days not used for fitting, 80% of errors "
-                f"were within ±{error:.0f} AQI points.")
-    st.dataframe(pd.read_csv(ROOT / "results/09_live_calibration.csv").round(1),
+    st.markdown("The live feed is a global model that reads far too low in Hyderabad and far too high in Patna, "
+                "so each city has its own correction. Every tested day is later than the days used for fitting.")
+    table = pd.read_csv(ROOT / "results/09_live_calibration.csv")
+    st.dataframe(table[table["City"] == name].drop(columns="City").round(1),
                  use_container_width=True, hide_index=True)
-    st.caption("An estimate, not an official reading or medical advice; the correction was fitted on 2022-2023 "
-               "data. For official values see CPCB. Data: Open-Meteo.com (CC BY 4.0), CAMS.")
+    st.caption(f"An estimate, not an official reading or medical advice. Correction fitted on {city['fitted_on']}. "
+               "Data: Open-Meteo.com (CC BY 4.0), CAMS, OpenAQ. For official values see CPCB.")
 
 
 def page_predict():
-    st.header("Predict AQI")
+    st.header("Predict AQI (Hyderabad)")
     st.caption("Pick a day from the held-out period, then change its readings to see how the "
                "estimate responds. Lag, rolling and other features come from the selected day.")
     models = load_models()
@@ -196,7 +206,7 @@ def page_explain():
         st.image(str(ROOT / "figures" / name), use_column_width=True)
 
 
-st.title("🌍 Hyderabad Air Quality Index")
+st.title("🌍 Air Quality Outlook")
 PAGES = {"🔴 Live outlook": page_live, "🎯 Predict": page_predict, "📈 Model comparison": page_comparison,
          "📅 Next-day forecast": page_forecast, "🔍 Explainability": page_explain}
 PAGES[st.sidebar.radio("Navigation", list(PAGES))]()

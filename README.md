@@ -12,13 +12,13 @@ Supervised by **Prof. Manish Kumar** · May – July 2026
 
 [Report](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf) · [Certificate](docs/IIITA_Internship_Certificate.png) · [Methodology](docs/METHODOLOGY.md)
 
-<img src="figures/app_screenshot.png" alt="Live AQI outlook for Hyderabad with tomorrow's estimate and the cleanest hours" width="820">
+<img src="figures/app_screenshot.png" alt="Live AQI outlook for Patna with tomorrow's estimate and the best time to go out" width="820">
 
 </div>
 
 ## Overview
 
-An end-to-end machine learning project on seven years of daily air quality and weather data from Hyderabad, India. It compares ten models, tests whether their scores hold up, and turns the data into a **live outlook for tomorrow** that says when the air should be cleanest.
+An end-to-end machine learning project on seven years of daily air quality and weather data from Hyderabad, India. It compares ten models, tests whether their scores hold up, and adds a **live outlook for Patna and Hyderabad** that suggests the best time to go out.
 
 | Question | Answer |
 |---|---|
@@ -26,7 +26,7 @@ An end-to-end machine learning project on seven years of daily air quality and w
 | **Is that impressive?** | Only partly. AQI is computed from pollutants, and the official formula with just PM2.5 and PM10 gets MAE **1.74** |
 | **Is there data leakage?** | A small amount. Removing it moves R² from 0.982 to **0.979** |
 | **Can it forecast tomorrow?** | Modestly: R² **0.853**, with RMSE 6% below assuming tomorrow equals today |
-| **Is it useful in practice?** | The free live feed gets the AQI category right 20% of the time here. Corrected with this data: **82%** |
+| **Is it useful in practice?** | Recorded data lifts a free live feed from 44% to **72%** correct AQI categories in Patna, and from 20% to **82%** in Hyderabad |
 
 ## Results
 
@@ -63,21 +63,43 @@ With weather for the target day, Extra Trees beats persistence on every metric, 
 
 ![Next-day forecast against recorded AQI](figures/08_next_day_forecast.png)
 
-### Live outlook
+### Live outlook for Patna and Hyderabad
 
-Live station history is not freely available without registration, so the app uses Open-Meteo's CAMS feed. That feed reads far too low in Hyderabad, so it is corrected with the recorded data. Tested on 352 later days:
+The free live feed (Open-Meteo, CAMS) is a global model. It reads far too high in Patna and far too low in Hyderabad, and one city's correction does not work in the other, so each has its own, fitted on recorded station data and tested on later days:
 
-| Method | MAE | Correct category |
-|---|---:|---:|
-| Live feed, uncorrected | 59.8 | 20% |
-| Seasonal average of earlier years | 21.7 | 73% |
-| **Live feed, calibrated** | **18.0** | **82%** |
+| City | Method | MAE | Correct category |
+|---|---|---:|---:|
+| Patna (450 days) | Uncorrected | 52.5 | 44% |
+| | Hyderabad's correction | 42.5 | 43% |
+| | **Own correction** | **19.1** | **72%** |
+| Hyderabad (352 days) | Uncorrected | 59.8 | 20% |
+| | Seasonal average of earlier years | 21.7 | 73% |
+| | **Own correction** | **17.5** | **82%** |
+
+**Best time to go out:** the cleanest 3 hours that are not too hot or rainy. At a Patna station, the feed's cleanest hours averaged 9% less PM2.5 than the day's average (13% in winter) and were cleaner on 70% of days (90% in winter).
+
+**Bad-air alert:** the correction underestimates the worst days, so a very high feed raises a warning. In Patna it caught 14 of 17 Poor or worse days, but most warnings (86%) were false alarms.
+
+## Bahar Jaayein? (phone page)
+
+<img src="figures/phone_screenshot.png" alt="Phone page showing the best time to go out in Patna" width="260" align="right">
+
+A small web page in [`docs/`](docs/index.html) that answers one question: *when should I go out?*
+
+- Uses your location, or a city you pick
+- Suggests the cleanest hours left today, or tomorrow's
+- Warns about bad-air risk, with stricter advice for sensitive people
+- Outside the two cities it compares hours but shows no AQI, because the feed is unchecked there
+
+A [daily workflow](.github/workflows/daily-notify.yml) can also send a morning phone notification through [ntfy](https://ntfy.sh). It stays off until a private topic name is saved as the `NTFY_TOPIC` repository secret. The city is Patna unless a `CITY` variable says otherwise.
+
+<br clear="right">
 
 ## Streamlit app
 
 | Page | What it shows |
 |---|---|
-| 🔴 Live outlook | Today, tomorrow and the day after, with an error range, health advice and the cleanest hours to go out |
+| 🔴 Live outlook | Today, tomorrow and the day after, for Patna or Hyderabad, with an error range, health advice and the best time to go out |
 | 🎯 Predict | Pick a day and a model, adjust readings, and compare the estimate with the recorded AQI and the official formula |
 | 📈 Model comparison | All ten models and the validity checks |
 | 📅 Next-day forecast | Forecast results against persistence |
@@ -108,7 +130,7 @@ python src/04_train_models.py
 python src/06_model_comparison.py
 python src/07_validity_checks.py
 python src/08_next_day_forecast.py
-python src/09_live_calibration.py   # add --download to refresh Open-Meteo data
+python src/09_live_calibration.py
 
 pip install pytest && pytest      # tests
 ```
@@ -133,23 +155,24 @@ Optional: `src/03_feature_selection.py` and `src/04b_optuna_check.py` (both slow
 │   ├── 07_validity_checks.py     # Formula benchmark and leakage test
 │   ├── 08_next_day_forecast.py   # Forecast against persistence
 │   ├── 09_live_calibration.py    # Corrects the live feed with recorded data
-│   └── live.py                   # Live outlook used by the app
+│   ├── live.py                   # Live outlook used by the app
+│   └── notify.py                 # Morning phone notification
 ├── tests/                  # Run on every push
 ├── data/  models/  results/  figures/
-└── docs/                   # Methodology, report, certificate
+└── docs/                   # Phone page, methodology, report, certificate
 ```
 
 ## Limitations
 
 - The cleaning step behind the same-day models removed nearly all "Poor" and "Very Poor" days, so they are unreliable in severe pollution.
 - The data is a single city-level series, and its original provider is not documented.
-- The live correction was fitted on 2022–2023 data and is off by up to about 27 AQI points on 80% of days. It is an estimate, not an official reading.
+- Live values are estimates, not official readings. They can badly miss sudden smoke such as Diwali night, and the Hyderabad correction dates from 2022–2023.
 - This is a study project, not a health advisory tool.
 
 [Methodology](docs/METHODOLOGY.md) covers the reasoning, all limitations, and where this repository corrects the internship report.
 
 ## Credits
 
-Data: [kkarthiks1/Hyderabad-Air-Quality-Data](https://github.com/kkarthiks1/Hyderabad-Air-Quality-Data). Live and weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), using CAMS. AQI scale: Central Pollution Control Board, India.
+Data: [kkarthiks1/Hyderabad-Air-Quality-Data](https://github.com/kkarthiks1/Hyderabad-Air-Quality-Data). Live and weather data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), using CAMS. Patna readings: Rajbansi Nagar station (BSPCB, CPCB) through [OpenAQ](https://openaq.org/). AQI scale: Central Pollution Control Board, India.
 
 **Anjali Singh** · Summer Intern, IIIT Allahabad (2026)

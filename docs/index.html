@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bahar Jaayein?</title>
+<meta name="description" content="Best time to go out today, from air, heat and rain where you are.">
+<meta name="theme-color" content="#16595f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌤️</text></svg>">
+<style>
+:root { --bg:#f3f6f5; --card:#fff; --ink:#16282a; --soft:#5a6c6e; --line:#dbe4e2; --accent:#16595f; --bar:#b9cbc9;
+  --warn-bg:#fde9e1; --warn-ink:#80290f; color-scheme:light; }
+@media (prefers-color-scheme:dark) { :root { --bg:#0f1819; --card:#182425; --ink:#e7efee; --soft:#9fb1b1; --line:#2a3a3b;
+  --accent:#7cc8c4; --bar:#3d5254; --warn-bg:#47210f; --warn-ink:#ffd2c0; color-scheme:dark; } }
+* { box-sizing:border-box; margin:0 }
+body { background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+main { max-width:520px; margin:auto; padding:20px 16px 40px; display:grid; gap:14px }
+header { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap }
+h1 { font-size:1.25rem } h2 { font-size:.95rem; color:var(--soft); font-weight:600; margin-bottom:8px }
+.place { display:flex; gap:8px } select,button { font:inherit; min-height:44px; padding:6px 12px; border-radius:10px;
+  border:1px solid var(--line); background:var(--card); color:var(--ink) } button { cursor:pointer }
+:focus-visible { outline:3px solid var(--accent); outline-offset:2px }
+section { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:18px }
+#answer .when { font-size:2rem; font-weight:750; line-height:1.15; color:var(--accent); margin:2px 0 8px }
+#alert { background:var(--warn-bg); color:var(--warn-ink); border:0 }
+.bars { display:flex; align-items:flex-end; gap:3px; height:96px } .bars i { flex:1; background:var(--bar); border-radius:3px 3px 0 0; min-height:3px }
+.bars i.best { background:var(--accent) } .bars i.past { opacity:.35 }
+.axis { display:flex; justify-content:space-between; color:var(--soft); font-size:.8rem; margin-top:4px }
+.days { display:grid; gap:10px } .days div { display:grid; grid-template-columns:5.5rem 1fr auto; gap:8px; align-items:baseline }
+.days b { font-size:1.15rem; font-variant-numeric:tabular-nums } .soft { color:var(--soft); font-size:.9rem }
+label { display:flex; gap:10px; align-items:center; min-height:44px } input { width:20px; height:20px; accent-color:var(--accent) }
+a { color:var(--accent) } [hidden] { display:none !important }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🌤️ Bahar Jaayein?</h1>
+    <div class="place">
+      <select id="city" aria-label="City"></select>
+      <button id="locate">📍 Near me</button>
+    </div>
+  </header>
+  <section id="answer" aria-live="polite"><p>Checking the air…</p></section>
+  <section id="alert" hidden></section>
+  <section id="hours" hidden><h2 id="hoursTitle"></h2><div class="bars" id="bars" role="img"></div>
+    <div class="axis"><span>5 am</span><span>1 pm</span><span>9 pm</span></div></section>
+  <section id="days" hidden><h2>Next 3 days (AQI)</h2><div class="days" id="dayList"></div></section>
+  <section><label><input type="checkbox" id="sensitive"> Asthma, heart or lung condition, child or older adult</label></section>
+  <section class="soft" id="about"></section>
+</main>
+<script src="outlook.js"></script>
+<script>
+const $ = id => document.getElementById(id), O = window.Outlook;
+const store = { get: k => { try { return localStorage.getItem(k) } catch { return null } },
+                set: (k, v) => { try { localStorage.setItem(k, v) } catch {} } };
+const clock = h => `${h % 12 || 12} ${h < 12 || h === 24 ? "AM" : "PM"}`;
+let cities = {}, here = null, request = 0;
+
+// Time in India, whatever the phone's time zone
+function now() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit" }).formatToParts().map(x => [x.type, x.value]));
+  return { day: `${p.year}-${p.month}-${p.day}`, next: +p.hour + (+p.minute > 0 ? 1 : 0) };
+}
+async function get(url, params) {
+  const r = await fetch(`${url}?${new URLSearchParams({ timezone: "Asia/Kolkata", forecast_days: 3, ...params })}`);
+  if (!r.ok) throw Error(r.status);
+  return r.json();
+}
+const ADVICE = { Good: "Go for it.", Satisfactory: "Fine for most people.",
+  Moderate: "Okay for a walk. Keep hard exercise to this window.", Poor: "Keep it short and wear an N95.",
+  "Very Poor": "Better to stay in. N95 if you must go.", Severe: "Stay in if you can." };
+const CAREFUL = { Good: "Go for it.", Satisfactory: "Fine, but slow down if you feel discomfort.",
+  Moderate: "Keep it short and easy, and carry your inhaler if you use one.", Poor: "Better to stay in today.",
+  "Very Poor": "Stay in.", Severe: "Stay in." };
+
+async function load() {
+  const id = ++request, name = $("city").value;
+  const city = cities[name] || null, at = city || here;
+  if (!at) return;
+  $("answer").innerHTML = "<p>Checking the air…</p>";
+  const spot = { latitude: at.latitude.toFixed(2), longitude: at.longitude.toFixed(2) };
+  try {
+    const [air, weather] = await Promise.all([
+      get("https://air-quality-api.open-meteo.com/v1/air-quality", { ...spot, hourly: "pm2_5,pm10" }),
+      get("https://api.open-meteo.com/v1/forecast", { ...spot, hourly: "apparent_temperature,precipitation_probability",
+        daily: "temperature_2m_mean,relative_humidity_2m_mean,wind_speed_10m_mean,precipitation_sum" })]);
+    if (id === request) show(O.outlook(air, weather, city), name, city);
+  } catch {
+    if (id !== request) return;
+    for (const s of ["alert", "hours", "days"]) $(s).hidden = true;
+    $("answer").innerHTML = "<p>Couldn't get live data. Check your connection, then pick your city again.</p>";
+  }
+}
+function show(days, name, city) {
+  const t = now();
+  days = days.filter(d => d.day >= t.day);
+  if (!days.length) throw Error("no data");
+  let d = days[0], from = d.day === t.day ? t.next : 5, best = O.bestWindow(d, from);
+  if (!best && days[1]) { d = days[1]; from = 5; best = O.bestWindow(d); }
+  const label = x => x.day === t.day ? "Today" : x === days[1] && days[0].day === t.day ? "Tomorrow"
+    : new Date(x.day + "T12:00").toLocaleDateString("en-IN", { weekday: "long" });
+  const sensitive = $("sensitive").checked;
+
+  let advice = city ? (sensitive ? CAREFUL : ADVICE)[O.category(d.aqi)] : "";
+  if (d.alert && city) advice = sensitive ? "Better to stay in. The air could turn poor." : "Keep it short and easy, and wear an N95.";
+  const same = best.cleaner < 10;
+  const span = `${clock(best.start)} – ${clock(best.start + 3)}`;
+  const why = !best.comfortable ? "Every remaining slot is very hot or likely to be rainy. This one has the cleanest air."
+    : same ? "The air is about the same all day, so pick whatever suits you."
+    : "Forecast to have the cleanest air of the day, and not too hot or rainy.";
+  $("answer").innerHTML = `<h2>Best time to go out · ${label(d)}</h2><p class="when">${same && best.comfortable ? "Any time" : span}</p><p>${why} ${advice}</p>`;
+
+  $("alert").hidden = !(d.alert && city);
+  if (d.alert && city) $("alert").innerHTML = `<b>Bad air risk ${label(d).toLowerCase()}.</b> Our estimate is ${Math.round(d.aqi)}, but it could reach ${Math.round(d.high)}.`
+    + (city.poor_days_if_alert_percent ? ` About ${city.poor_days_if_alert_percent}% of days with this warning turned out Poor or worse.` : "");
+
+  const hrs = d.hours.filter(h => h.hour >= 5 && h.hour < 21), top = Math.max(...hrs.map(h => h.pm25));
+  $("hoursTitle").textContent = `PM2.5 by hour, ${label(d).toLowerCase()} (shorter is cleaner)`;
+  $("bars").setAttribute("aria-label", `Cleanest suitable window ${span}`);
+  $("bars").innerHTML = hrs.map(h => `<i style="height:${100 * h.pm25 / top}%" class="${h.hour < from ? "past" : h.hour >= best.start && h.hour < best.start + 3 ? "best" : ""}" title="${clock(h.hour)}"></i>`).join("");
+  $("hours").hidden = false;
+
+  $("days").hidden = !city;
+  if (city) $("dayList").innerHTML = days.map(x => `<div><span>${label(x)}</span><span>${O.category(x.aqi)}${x.alert ? " ⚠️" : ""}<br><span class="soft">likely ${Math.round(x.low)} to ${Math.round(x.high)}</span></span><b>${Math.round(x.aqi)}</b></div>`).join("");
+  $("about").innerHTML = (city ? `Estimates for ${name}, corrected with recorded station data (${city.fitted_on}). They can miss sudden smoke, such as Diwali night.${city.best_time_check ? " " + city.best_time_check : ""}`
+    : "No AQI number here: the feed hasn't been checked against a station near you, and it can be wrong by half or more. Comparing hours is more reliable.")
+    + ` Not an official reading or medical advice. Your location is rounded to about 1 km and sent only to <a href="https://open-meteo.com/">Open-Meteo</a> for the forecast (CC BY 4.0, CAMS). <a href="https://github.com/Anjali845-git/IIITA-Air-Quality-Prediction-Framework">How it works</a>`;
+}
+function locate() {
+  if (!navigator.geolocation) return alert("This browser can't share your location. Pick a city instead.");
+  $("locate").textContent = "📍 Finding…";
+  navigator.geolocation.getCurrentPosition(p => {
+    $("locate").textContent = "📍 Near me";
+    const { latitude, longitude } = p.coords, city = O.nearest(cities, latitude, longitude);
+    here = { latitude, longitude };
+    if (!city && !$("city").querySelector('[value="here"]')) $("city").add(new Option("My location", "here"));
+    $("city").value = city || "here";
+    if (city) store.set("city", city);
+    load();
+  }, () => { $("locate").textContent = "📍 Near me"; alert("Location is off or blocked. Pick a city instead."); }, { timeout: 10000, maximumAge: 600000 });
+}
+fetch("calibration.json").then(r => r.json()).then(c => {
+  cities = c;
+  for (const n in c) $("city").add(new Option(n, n));
+  if (c[store.get("city")]) $("city").value = store.get("city");
+  $("sensitive").checked = store.get("sensitive") === "1";
+  $("city").onchange = () => { store.set("city", $("city").value); load(); };
+  $("sensitive").onchange = () => { store.set("sensitive", $("sensitive").checked ? "1" : "0"); load(); };
+  $("locate").onclick = locate;
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  load();
+}).catch(() => { $("answer").innerHTML = "<p>Something didn't load. Please refresh.</p>"; });
+</script>
+</body>
+</html>

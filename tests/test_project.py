@@ -1,5 +1,8 @@
 """Checks on the AQI scale, the forecasting features and the Streamlit app."""
 import importlib.util
+import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -50,21 +53,63 @@ def test_forecast_features_do_not_see_the_future():
     pd.testing.assert_frame_equal(before.iloc[:40], forecast.build_features(df).iloc[:40])
 
 
-def fake_get_json(url, **params):
-    """Two days of offline data: cleaner air from 06:00 to 08:59."""
+AIR_TIMES = pd.date_range("2026-01-01", periods=48, freq="h")
+
+
+def fake_get_json(url, city, **params):
+    """Two offline days: cleanest at 06:00-08:59, but 06:00-11:59 is too hot on day two."""
+    times = AIR_TIMES.strftime("%Y-%m-%dT%H:%M").tolist()
     if url == live.AIR_URL:
-        times = pd.date_range("2026-01-01", periods=48, freq="h")
-        pm = [10.0 if t.hour in (6, 7, 8) else 40.0 for t in times]
-        return {"hourly": {"time": times.astype(str).tolist(), "pm2_5": pm, "pm10": pm}}
-    return {"daily": {"time": ["2026-01-01", "2026-01-02"], **{w: [20.0, 20.0] for w in live.WEATHER}}}
+        pm = [10.0 if t.hour in (6, 7, 8) else 20.0 if t.hour in (15, 16, 17) else 40.0 for t in AIR_TIMES]
+        return {"hourly": {"time": times, "pm2_5": pm, "pm10": [2 * x for x in pm]}}
+    feels = [42.0 if t.day == 2 and 6 <= t.hour < 12 else 25.0 for t in AIR_TIMES]
+    return {"hourly": {"time": times, "apparent_temperature": feels, "precipitation_probability": [0] * 48},
+            "daily": {"time": ["2026-01-01", "2026-01-02"], **{w: [20.0, 22.0] for w in live.WEATHER}}}
 
 
 def test_live_outlook(monkeypatch):
     monkeypatch.setattr(live, "get_json", fake_get_json)
-    daily, hourly = live.outlook()
-    assert len(daily) == 2 and daily["aqi"].between(0, 500).all()
-    assert (daily["low"] <= daily["aqi"]).all() and (daily["aqi"] <= daily["high"]).all()
-    assert live.cleanest_window(hourly, "2026-01-02").hour == 6
+    for city in live.load_cities().values():
+        daily, hourly = live.outlook(city)
+        assert len(daily) == 2 and daily["aqi"].between(0, 500).all()
+        assert (daily["low"] <= daily["aqi"]).all() and (daily["aqi"] <= daily["high"]).all()
+    assert live.best_window(hourly, "2026-01-01")["start"].hour == 6
+    assert live.best_window(hourly, "2026-01-02")["start"].hour == 15  # avoids the heat
+    assert live.best_window(hourly, "2026-01-01", after="2026-01-01 09:10")["start"].hour == 15
+    assert live.best_window(hourly, "2026-01-01", after="2026-01-01 19:00") is None
+
+
+def test_very_high_feed_raises_alert():
+    city = live.load_cities()["Patna"]
+    days = pd.DataFrame({"pm2_5": [20.0, 150.0], "pm10": [40.0, 200.0], **{w: 20.0 for w in live.WEATHER}})
+    out = live.calibrate(live.add_air_features(days), city)
+    assert out["alert"].tolist() == [False, True]
+    assert out["high"].iloc[1] > 200
+
+
+def test_error_ranges_surround_estimate():
+    for city in live.load_cities().values():
+        for low, high in (city["range_normal"], city["range_alert"]):
+            assert low < 0 < high
+
+
+def test_notification_text(monkeypatch):
+    monkeypatch.setattr(live, "get_json", fake_get_json)
+    title, body = load("notify").build_message("Patna", live.load_cities()["Patna"], pd.Timestamp("2026-01-01 06:00"))
+    assert "Patna" in title and "6 AM to 9 AM" in body
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="Node.js is not installed")
+def test_web_page_matches_python(monkeypatch):
+    monkeypatch.setattr(live, "get_json", fake_get_json)
+    for city in live.load_cities().values():
+        daily, hourly = live.outlook(city)
+        data = json.dumps([fake_get_json(live.AIR_URL, city), fake_get_json(live.WEATHER_URL, city), city])
+        script = ("const O=require(process.argv[1]);const [a,w,c]=JSON.parse(process.argv[2]);"
+                  "console.log(JSON.stringify(O.outlook(a,w,c).map(d=>[d.aqi,d.low,d.high,O.bestWindow(d).start])))")
+        web = json.loads(subprocess.check_output(["node", "-e", script, str(ROOT / "docs/outlook.js"), data]))
+        python = [[r["aqi"], r["low"], r["high"], live.best_window(hourly, d)["start"].hour] for d, r in daily.iterrows()]
+        np.testing.assert_allclose(web, python)
 
 
 def open_app():
@@ -72,7 +117,7 @@ def open_app():
 
 
 def test_app_survives_live_data_outage(monkeypatch):
-    def fail(url, **params):
+    def fail(url, city, **params):
         raise ConnectionError
     streamlit.cache_data.clear()
     monkeypatch.setattr(live, "get_json", fail)

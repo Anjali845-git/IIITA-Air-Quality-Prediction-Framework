@@ -1,0 +1,47 @@
+{
+  "Patna": {
+    "latitude": 25.5995,
+    "longitude": 85.1137,
+    "intercept": 161.84148576887256,
+    "coefficients": {
+      "raw_aqi": 0.3420436800066046,
+      "temperature_2m_mean": -1.1181862567444998,
+      "relative_humidity_2m_mean": -1.2214366576865179,
+      "wind_speed_10m_mean": -0.7853338382561021,
+      "precipitation_sum": -0.0061621257839513345
+    },
+    "range_normal": [
+      -17.97202467349069,
+      24.419838107916583
+    ],
+    "range_alert": [
+      -42.40640859522824,
+      67.90511960702682
+    ],
+    "poor_days_if_alert_percent": 14,
+    "fitted_on": "Feb 2025 to Dec 2026",
+    "best_time_check": "Checked on 421 days at a Patna station, the suggested hours averaged 9% less PM2.5 than the day's average and were cleaner on 70% of days."
+  },
+  "Hyderabad": {
+    "latitude": 17.385,
+    "longitude": 78.4867,
+    "intercept": 283.6073391260568,
+    "coefficients": {
+      "log_pm25": 26.050690017247476,
+      "temperature_2m_mean": -6.020283564326795,
+      "relative_humidity_2m_mean": -1.3190909650471787,
+      "wind_speed_10m_mean": -2.285977436497364,
+      "precipitation_sum": -0.05828318233635558
+    },
+    "range_normal": [
+      -15.527198129892298,
+      34.63699890181199
+    ],
+    "range_alert": [
+      -15.527198129892298,
+      34.63699890181199
+    ],
+    "poor_days_if_alert_percent": null,
+    "fitted_on": "Aug 2022 to Oct 2023"
+  }
+}
