@@ -1,0 +1,45 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Bahar Jaayein//Patna//EN
+METHOD:PUBLISH
+X-WR-CALNAME:Bahar Jaayein? Patna
+X-WR-TIMEZONE:Asia/Kolkata
+REFRESH-INTERVAL;VALUE=DURATION:PT6H
+X-PUBLISHED-TTL:PT6H
+BEGIN:VEVENT
+UID:2026-12-17-patna@bahar-jaayein
+DTSTAMP:20261216T183646Z
+LAST-MODIFIED:20261216T183646Z
+DTSTART:20261217T073000Z
+DTEND:20261217T103000Z
+SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~158
+DESCRIPTION:AQI about 158 (Moderate)\, likely 115 to 226. Keep it short an
+ d wear an N95.\n\nNo days graded yet. Station readings arrive about 3 day
+ s later.\n\nAn estimate\, not an official reading or medical advice. Data
+ : Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:😷 Cleanest hours · bad air risk\, AQI ~158
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-18-patna@bahar-jaayein
+DTSTAMP:20261216T183646Z
+LAST-MODIFIED:20261216T183646Z
+DTSTART:20261218T083000Z
+DTEND:20261218T113000Z
+SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~124
+DESCRIPTION:AQI about 124 (Moderate)\, likely 82 to 192. Keep it short and
+  wear an N95.\n\nNo days graded yet. Station readings arrive about 3 days
+  later.\n\nAn estimate\, not an official reading or medical advice. Data:
+  Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:😷 Cleanest hours · bad air risk\, AQI ~124
+END:VALARM
+END:VEVENT
+END:VCALENDAR
