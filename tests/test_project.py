@@ -93,10 +93,31 @@ def test_error_ranges_surround_estimate():
             assert low < 0 < high
 
 
-def test_notification_text(monkeypatch):
+def test_calendar_freezes_forecasts(monkeypatch):
+    feed = load("calendar_feed")
     monkeypatch.setattr(live, "get_json", fake_get_json)
-    title, body = load("notify").build_message("Patna", live.load_cities()["Patna"], pd.Timestamp("2026-01-01 06:00"))
-    assert "Patna" in title and "6 AM to 9 AM" in body
+    log = {}
+    feed.update_forecasts(log, pd.Timestamp("2026-01-01 06:00"))  # day one has already started
+    assert list(log) == ["2026-01-02"] and log["2026-01-02"]["start"] == 15
+
+
+def test_calendar_grades_itself(monkeypatch):
+    feed = load("calendar_feed")
+    hours = pd.DataFrame({"pm25": 40.0, "pm10": 80.0}, index=range(24))
+    hours.loc[15:17, "pm25"] = 20.0
+    hours.loc[6:8, "pm25"] = 60.0
+    monkeypatch.setattr(feed, "station_hours", lambda day: hours if day.day < 4 else None)
+    entry = {"aqi": 70, "low": 50, "high": 95, "alert": False, "comfortable": True}
+    log = {"2026-01-02": {**entry, "start": 15}, "2026-01-03": {**entry, "start": 6}, "2026-01-04": {**entry, "start": 15}}
+    feed.grade_past(log, pd.Timestamp("2026-01-05 04:00"))
+    assert feed.verdict(log["2026-01-02"]).startswith("✅")
+    assert feed.verdict(log["2026-01-03"]).startswith("❌")
+    assert "result" not in log["2026-01-04"]
+    assert feed.score(log) == {"days": 2, "right": 1, "usual_right": 2, "aqi_days": 2, "aqi_in_range": 2}
+
+    ics = feed.to_ics(log, pd.Timestamp("2026-01-05 04:00"))
+    assert all(len(line.encode()) <= 75 for line in ics.split("\r\n"))
+    assert ics.count("BEGIN:VEVENT") == 3 and "DTSTART:20260102T093000Z" in ics  # 3 pm in India
 
 
 @pytest.mark.skipif(not shutil.which("node"), reason="Node.js is not installed")

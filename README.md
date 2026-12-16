@@ -91,9 +91,21 @@ A small web page in [`docs/`](docs/index.html) that answers one question: *when 
 - Warns about bad-air risk, with stricter advice for sensitive people
 - Outside the two cities it compares hours but shows no AQI, because the feed is unchecked there
 
-A [daily workflow](.github/workflows/daily-notify.yml) can also send a morning phone notification through [ntfy](https://ntfy.sh). It stays off until a private topic name is saved as the `NTFY_TOPIC` repository secret. The city is Patna unless a `CITY` variable says otherwise.
-
 <br clear="right">
+
+## The calendar that grades itself
+
+Most forecasts never tell you when they were wrong. This one does, inside your normal phone calendar, with no app to install:
+
+1. Each day gets an event at the best time to go out in Patna.
+2. The forecast is frozen at 5 am, so it cannot be changed afterwards.
+3. About three days later, real station readings arrive and the event rewrites itself: ✅ *Right: air was 14% cleaner* or ❌ *Wrong*.
+
+**[See the live scoreboard](https://github.com/Anjali845-git/IIITA-Air-Quality-Prediction-Framework/tree/live)** · Subscribe: `https://raw.githubusercontent.com/Anjali845-git/IIITA-Air-Quality-Prediction-Framework/live/patna.ics`
+
+In Google Calendar on a computer, choose **Other calendars → + → From URL** and paste that link. On an iPhone, use **Calendar → Calendars → Add Calendar → Add Subscription Calendar**.
+
+The score also shows how often simply going out from 1 to 4 PM would have been right, so the forecast has to earn its place. A [scheduled workflow](.github/workflows/calendar.yml) does everything, with no server or API key.
 
 ## Streamlit app
 
@@ -156,7 +168,7 @@ Optional: `src/03_feature_selection.py` and `src/04b_optuna_check.py` (both slow
 │   ├── 08_next_day_forecast.py   # Forecast against persistence
 │   ├── 09_live_calibration.py    # Corrects the live feed with recorded data
 │   ├── live.py                   # Live outlook used by the app
-│   └── notify.py                 # Morning phone notification
+│   └── calendar_feed.py          # Self-grading calendar
 ├── tests/                  # Run on every push
 ├── data/  models/  results/  figures/
 └── docs/                   # Phone page, methodology, report, certificate

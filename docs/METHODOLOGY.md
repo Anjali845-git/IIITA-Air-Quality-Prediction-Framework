@@ -32,6 +32,8 @@ The internship covered the first task. The validity checks, next-day forecast an
 
 **The best-time suggestion was checked on real hourly readings.** In Patna, the feed's cleanest 3 hours between 5 am and 9 pm averaged 33.8 µg/m³ of PM2.5, against 37.2 for the whole period and 47.0 for the worst 3 hours. The feed exaggerates the gap between hours, so the page does not quote its percentages. Always suggesting the same fixed hours does about as well on average. The feed's advantage is small, and the live page mainly adds heat, rain and alerts.
 
+**The calendar is graded on real forecasts.** The scores above come from archived feed values. The calendar instead records each forecast before its day starts and grades it later, so its score cannot be tuned. "Right" means the suggested hours had less recorded PM2.5 than the 5 am to 9 pm average. Days without enough station data are left out of the score and marked as such.
+
 ## Limitations
 
 - **Live outlook.** It was tested on archived feed values, and real one or two day ahead values may be less accurate. Patna relies on one station, so other parts of the city may differ. The Hyderabad correction dates from 2022–2023, and its best-time suggestion is unchecked because that data is daily. The check did not include the heat and rain limits, which are simple rules (feels like 37 °C or less, rain chance under 50%).
