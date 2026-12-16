@@ -13,7 +13,7 @@ print("=" * 60)
 print("LOADING CLEANED DATA...")
 print("=" * 60)
 
-df = pd.read_csv('air_quality_cleaned.csv')
+df = pd.read_csv('data/processed/air_quality_cleaned.csv')
 df['Date'] = pd.to_datetime(df['Date'])
 df = df.sort_values('Date').reset_index(drop=True)
 
@@ -142,7 +142,7 @@ print("=" * 60)
 # Select columns for final dataset
 feature_columns = df_final.columns.tolist()
 
-output_path = "air_quality_featured.csv"
+output_path = "data/processed/air_quality_featured.csv"
 df_final.to_csv(output_path, index=False)
 
 print(f"✅ Saved to: {output_path}")

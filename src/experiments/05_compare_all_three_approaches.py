@@ -49,21 +49,21 @@ print("LOADING ALL DATASETS...")
 print("=" * 80)
 
 try:
-    df_simplified = pd.read_csv('air_quality_featured.csv')
+    df_simplified = pd.read_csv('data/processed/air_quality_featured.csv')
     print(f"✅ Simplified:  {df_simplified.shape[0]} rows × {df_simplified.shape[1]} columns")
 except Exception as e:
     print(f"❌ Simplified not found: {e}")
     exit()
 
 try:
-    df_optimized = pd.read_csv('air_quality_features_optimized.csv')
+    df_optimized = pd.read_csv('data/processed/air_quality_features_optimized.csv')
     print(f"✅ Optimized:   {df_optimized.shape[0]} rows × {df_optimized.shape[1]} columns")
 except:
     df_optimized = None
     print(f"⚠️  Optimized not found")
 
 try:
-    df_extended = pd.read_csv('air_quality_features_extended.csv')
+    df_extended = pd.read_csv('data/processed/air_quality_features_extended.csv')
     print(f"✅ Extended:    {df_extended.shape[0]} rows × {df_extended.shape[1]} columns")
 except Exception as e:
     print(f"❌ Extended not found: {e}")
@@ -206,7 +206,7 @@ print("ANALYZING RESULTS...")
 print("=" * 80)
 
 results_df = pd.DataFrame(results)
-results_df.to_csv('comparison_all_three_results.csv', index=False)
+results_df.to_csv('results/comparison_all_three_results.csv', index=False)
 
 # Calculate averages
 print("\n📊 AVERAGE PERFORMANCE BY APPROACH:")
@@ -359,7 +359,7 @@ THREE-WAY COMPARISON: FEATURE ENGINEERING APPROACHES
 print(comparison_report)
 
 # Save report
-with open('COMPARISON_ALL_THREE_REPORT.txt', 'w') as f:
+with open('results/COMPARISON_ALL_THREE_REPORT.txt', 'w') as f:
     f.write(comparison_report)
 
 print("\n✅ Report saved to: COMPARISON_ALL_THREE_REPORT.txt")
@@ -429,7 +429,7 @@ axes[1, 1].grid(True, alpha=0.3)
 
 plt.suptitle('All Three Approaches: Comprehensive Comparison', fontsize=14, fontweight='bold')
 plt.tight_layout()
-plt.savefig('plot_06_all_three_comparison.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/plot_06_all_three_comparison.png', dpi=300, bbox_inches='tight')
 print(f"✅ Saved: plot_06_all_three_comparison.png")
 plt.close()
 

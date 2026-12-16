@@ -22,7 +22,7 @@ print("=" * 70)
 # LOAD DATA AND MODELS
 # ============================================
 print("\n📚 Loading data...")
-df = pd.read_csv('air_quality_featured.csv')
+df = pd.read_csv('data/processed/air_quality_featured.csv')
 df['Date'] = pd.to_datetime(df['Date'])
 df = df.sort_values('Date').reset_index(drop=True)
 
@@ -35,7 +35,7 @@ print(f"✅ Data loaded: {X.shape[0]} samples, {X.shape[1]} features")
 # LOAD BASELINE RESULTS
 # ============================================
 print("\n📊 Loading baseline model results...")
-baseline_results = pd.read_csv('baseline_models_results.csv')
+baseline_results = pd.read_csv('results/baseline_models_results.csv')
 print("✅ Baseline results loaded")
 print("\n" + baseline_results.to_string(index=False))
 
@@ -43,7 +43,7 @@ print("\n" + baseline_results.to_string(index=False))
 # LOAD HYBRID MODEL RESULTS
 # ============================================
 print("\n📊 Loading hybrid model results...")
-with open('hybrid_model_metrics.json', 'r') as f:
+with open('results/hybrid_model_metrics.json', 'r') as f:
     hybrid_metrics = json.load(f)
 
 hybrid_results_df = pd.DataFrame({
@@ -237,13 +237,13 @@ Report Generated: {pd.Timestamp.now().strftime('%Y-%m-%d %H:%M:%S')}
 """
 
 # Save report to file
-with open('COMPREHENSIVE_MODEL_REPORT.txt', 'w') as f:
+with open('results/COMPREHENSIVE_MODEL_REPORT.txt', 'w') as f:
     f.write(report_text)
 
 print("✅ Saved: COMPREHENSIVE_MODEL_REPORT.txt")
 
 # Save results as Excel for easy review
-all_results_sorted.to_excel('Model_Comparison_Results.xlsx', index=False)
+all_results_sorted.to_excel('results/Model_Comparison_Results.xlsx', index=False)
 print("✅ Saved: Model_Comparison_Results.xlsx")
 
 # ============================================
@@ -260,7 +260,7 @@ summary = {
     'models_trained': all_results_sorted['Model'].tolist(),
 }
 
-with open('model_summary.json', 'w') as f:
+with open('results/model_summary.json', 'w') as f:
     json.dump(summary, f, indent=2)
 
 print("✅ Saved: model_summary.json")

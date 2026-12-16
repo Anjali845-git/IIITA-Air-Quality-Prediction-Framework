@@ -1,18 +1,18 @@
 """
-TASK 4: Train Baseline Machine Learning Models (Simplified)
-Focus on stable, proven models for AQI forecasting
+TASK 4: Train Baseline Machine Learning Models
+Train and compare: RF, XGBoost, LightGBM, CatBoost, Extra Trees, HistGradientBoosting, Bayesian Ridge
 """
 
 import pandas as pd
 import numpy as np
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.preprocessing import StandardScaler
-from sklearn.ensemble import RandomForestRegressor, ExtraTreesRegressor, GradientBoostingRegressor, HistGradientBoostingRegressor
-from sklearn.linear_model import BayesianRidge, Ridge
-from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-import xgboost as xgb
-import lightgbm as lgb
+from sklearn.ensemble import RandomForestRegressor, ExtraTreesRegressor, HistGradientBoostingRegressor
+from sklearn.linear_model import BayesianRidge
+from xgboost import XGBRegressor
+from lightgbm import LGBMRegressor
 from catboost import CatBoostRegressor
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 import warnings
 warnings.filterwarnings('ignore')
 import pickle
@@ -26,12 +26,12 @@ print("=" * 70)
 # LOAD AND PREPARE DATA
 # ============================================
 print("\n📚 Loading featured data...")
-df = pd.read_csv('air_quality_featured.csv')
+df = pd.read_csv('data/processed/air_quality_featured.csv')
 df['Date'] = pd.to_datetime(df['Date'])
 df = df.sort_values('Date').reset_index(drop=True)
 
 # Separate features and target
-X = df.drop(['AQI', 'AQI Category', 'Date', 'season'], axis=1)
+X = df.drop(['AQI', 'AQI Category', 'Date'], axis=1)
 y = df['AQI']
 
 print(f"✅ Data loaded: {X.shape[0]} samples, {X.shape[1]} features")
@@ -60,34 +60,7 @@ models = {
         verbose=0
     ),
 
-    'Gradient Boosting': GradientBoostingRegressor(
-        n_estimators=200,
-        max_depth=8,
-        learning_rate=0.05,
-        subsample=0.8,
-        random_state=42,
-        verbose=0
-    ),
-
-    'Extra Trees': ExtraTreesRegressor(
-        n_estimators=200,
-        max_depth=25,
-        min_samples_split=5,
-        random_state=42,
-        n_jobs=-1,
-        verbose=0
-    ),
-
-    'Bayesian Ridge': BayesianRidge(
-        max_iter=300,
-        tol=1e-3
-    ),
-
-    'Ridge Regression': Ridge(
-        alpha=1.0
-    ),
-
-    'XGBoost': xgb.XGBRegressor(
+    'XGBoost': XGBRegressor(
         n_estimators=200,
         max_depth=8,
         learning_rate=0.05,
@@ -98,12 +71,11 @@ models = {
         verbosity=0
     ),
 
-    'LightGBM': lgb.LGBMRegressor(
+    'LightGBM': LGBMRegressor(
         n_estimators=200,
         max_depth=8,
         learning_rate=0.05,
-        subsample=0.8,
-        colsample_bytree=0.8,
+        num_leaves=31,
         random_state=42,
         n_jobs=-1,
         verbose=-1
@@ -117,11 +89,26 @@ models = {
         verbose=False
     ),
 
+    'Extra Trees': ExtraTreesRegressor(
+        n_estimators=200,
+        max_depth=25,
+        min_samples_split=5,
+        random_state=42,
+        n_jobs=-1,
+        verbose=0
+    ),
+
     'HistGradientBoosting': HistGradientBoostingRegressor(
         max_iter=200,
         max_depth=8,
         learning_rate=0.05,
-        random_state=42
+        random_state=42,
+        verbose=0
+    ),
+
+    'Bayesian Ridge': BayesianRidge(
+        n_iter=300,
+        tol=1e-3
     )
 }
 
@@ -136,6 +123,7 @@ print("=" * 70)
 
 results = {}
 trained_models = {}
+fold_results = {model_name: [] for model_name in models.keys()}
 
 for model_name, model in models.items():
     print(f"\n🔄 Training {model_name}...")
@@ -154,17 +142,18 @@ for model_name, model in models.items():
         X_train, X_test = X.iloc[train_idx], X.iloc[test_idx]
         y_train, y_test = y.iloc[train_idx], y.iloc[test_idx]
 
-        # Scale features
+        # Scale features (except for tree-based models, but consistent is good)
         scaler = StandardScaler()
-        X_train_scaled = scaler.fit_transform(X_train)
-        X_test_scaled = scaler.transform(X_test)
-
-        # Train model
-        model.fit(X_train_scaled, y_train)
-
-        # Predictions
-        y_pred_train = model.predict(X_train_scaled)
-        y_pred_test = model.predict(X_test_scaled)
+        if model_name != 'CatBoost':  # CatBoost handles scaling internally
+            X_train_scaled = scaler.fit_transform(X_train)
+            X_test_scaled = scaler.transform(X_test)
+            model.fit(X_train_scaled, y_train)
+            y_pred_train = model.predict(X_train_scaled)
+            y_pred_test = model.predict(X_test_scaled)
+        else:
+            model.fit(X_train, y_train)
+            y_pred_train = model.predict(X_train)
+            y_pred_test = model.predict(X_test)
 
         # Calculate metrics
         train_r2 = r2_score(y_train, y_pred_train)
@@ -196,6 +185,7 @@ for model_name, model in models.items():
         'test_mape_std': np.std(fold_metrics['test_mape']),
     }
 
+    fold_results[model_name] = fold_metrics
     trained_models[model_name] = model
 
 # ============================================
@@ -225,11 +215,12 @@ print("SAVING RESULTS AND MODELS...")
 print("=" * 70)
 
 # Save results to CSV
-results_df.to_csv('baseline_models_results.csv', index=False)
+results_df.to_csv('results/baseline_models_results.csv', index=False)
 print("✅ Saved: baseline_models_results.csv")
 
 # Save detailed results
-with open('baseline_models_metrics.json', 'w') as f:
+with open('results/baseline_models_metrics.json', 'w') as f:
+    # Convert numpy types to Python types for JSON serialization
     results_json = {}
     for model_name, metrics in results.items():
         results_json[model_name] = {k: float(v) for k, v in metrics.items()}
@@ -238,7 +229,7 @@ print("✅ Saved: baseline_models_metrics.json")
 
 # Save trained models
 for model_name, model in trained_models.items():
-    filename = f"model_baseline_{model_name.lower().replace(' ', '_')}.pkl"
+    filename = f"models/model_baseline_{model_name.lower().replace(' ', '_')}.pkl"
     with open(filename, 'wb') as f:
         pickle.dump(model, f)
     print(f"✅ Saved: {filename}")

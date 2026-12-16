@@ -9,8 +9,8 @@ import warnings
 
 warnings.filterwarnings('ignore')
 
-DATA_SOURCE = "Hyderabad-Air-Quality-Data-main/HYD Air Quality data.xlsx"
-OUTPUT_PATH = "air_quality_cleaned.csv"
+DATA_SOURCE = "data/raw/Hyderabad-Air-Quality-Data-main/HYD Air Quality data.xlsx"
+OUTPUT_PATH = "data/processed/air_quality_cleaned.csv"
 OUTLIER_COLUMNS = ['PM2.5 (ug/m3)', 'PM10 (ug/m3)', 'NO2 (ug/m3)', 'SO2 (ug/m3)', 'CO (mg/m3)']
 IQR_EXTREME_MULTIPLIER = 3
 

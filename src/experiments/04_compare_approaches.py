@@ -34,7 +34,7 @@ print("=" * 80)
 
 # Simplified approach - all features
 try:
-    df_simplified = pd.read_csv('air_quality_featured.csv')
+    df_simplified = pd.read_csv('data/processed/air_quality_featured.csv')
     print(f"✅ Simplified dataset loaded: {df_simplified.shape[0]} rows × {df_simplified.shape[1]} columns")
 except:
     print("❌ Simplified dataset not found. Run 02_feature_engineering.py first")
@@ -42,7 +42,7 @@ except:
 
 # Complete approach - optimized features only
 try:
-    df_optimized = pd.read_csv('air_quality_features_optimized.csv')
+    df_optimized = pd.read_csv('data/processed/air_quality_features_optimized.csv')
     print(f"✅ Optimized dataset loaded: {df_optimized.shape[0]} rows × {df_optimized.shape[1]} columns")
 except:
     print("⚠️  Optimized dataset not found. Run 03_feature_selection_complete.py first")
@@ -201,7 +201,7 @@ if xgb_available:
 results_df = pd.DataFrame(all_results)
 
 # Save detailed results
-results_df.to_csv('comparison_detailed_results.csv', index=False)
+results_df.to_csv('results/comparison_detailed_results.csv', index=False)
 print(f"\n✅ Saved: comparison_detailed_results.csv")
 
 # Calculate average metrics
@@ -295,7 +295,7 @@ comparison_summary += f"""
 print(comparison_summary)
 
 # Save comparison summary
-with open('COMPARISON_SUMMARY.txt', 'w') as f:
+with open('results/COMPARISON_SUMMARY.txt', 'w') as f:
     f.write(comparison_summary)
 
 print("\n✅ Saved: COMPARISON_SUMMARY.txt")
@@ -346,7 +346,7 @@ if df_optimized is not None:
 
     plt.suptitle('Simplified vs. Optimized Approach - Performance Comparison', fontsize=14, fontweight='bold')
     plt.tight_layout()
-    plt.savefig('plot_04_performance_comparison.png', dpi=300, bbox_inches='tight')
+    plt.savefig('figures/plot_04_performance_comparison.png', dpi=300, bbox_inches='tight')
     print(f"✅ Saved: plot_04_performance_comparison.png")
     plt.close()
 
@@ -375,7 +375,7 @@ ax.set_title('Feature Count vs. Model Performance (R² Score)', fontsize=14, fon
 ax.set_ylim([0, max(feature_counts) * 1.3])
 
 plt.tight_layout()
-plt.savefig('plot_05_features_vs_performance.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/plot_05_features_vs_performance.png', dpi=300, bbox_inches='tight')
 print(f"✅ Saved: plot_05_features_vs_performance.png")
 plt.close()
 

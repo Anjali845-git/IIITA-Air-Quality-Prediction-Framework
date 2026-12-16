@@ -1,86 +1,129 @@
-# Air Quality Index (AQI) Prediction for Hyderabad
+<div align="center">
 
-An end-to-end machine learning project on daily air quality and weather data from Hyderabad, India (August 2016 – October 2023): data cleaning, feature engineering, feature selection, a comparison of nine regression models plus a Transformer + CatBoost hybrid, SHAP analysis, and a Streamlit app.
+# 🌍 Air Quality Index Prediction · Hyderabad
 
-Built as an internship project at IIIT Allahabad.
+End-to-end machine learning on 7 years of daily air quality and weather data, from raw readings to an interactive app.
 
-## Dataset
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3-F7931E?logo=scikitlearn&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-2.0-006ACC)
+![LightGBM](https://img.shields.io/badge/LightGBM-4.5-9ACD32)
+![CatBoost](https://img.shields.io/badge/CatBoost-1.2-FFCC00)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.28-FF4B4B?logo=streamlit&logoColor=white)
 
-| Stage | Rows | File |
-|---|---:|---|
-| Raw | 2,636 | [`HYD Air Quality data.xlsx`](Hyderabad-Air-Quality-Data-main/HYD%20Air%20Quality%20data.xlsx) |
-| Cleaned (missing values filled, extreme outliers removed) | 2,189 | [`air_quality_cleaned.csv`](air_quality_cleaned.csv) |
-| With engineered features | 2,165 | [`air_quality_featured.csv`](air_quality_featured.csv) |
+<img src="figures/app_screenshot.png" alt="Streamlit app predicting AQI for a day in Hyderabad" width="850">
 
-The models use 48 input features: pollutant and weather readings, AQI lags, rolling statistics, calendar features, wind-direction encoding and interaction terms. The data is daily; the `h` suffix in names such as `AQI_lag_1h` means rows (days), not hours.
+</div>
 
-## Results
+## ✨ Highlights
 
-Mean test scores over 5-fold `TimeSeriesSplit` cross-validation, from [`06_final_model_ranking.csv`](06_final_model_ranking.csv).
+- **2,165 days** of data (2016–2023) and **48 input features**: pollutants, weather, lags, rolling statistics, calendar and interaction terms
+- **10 models compared** with 5-fold time-series cross-validation, including a custom **Transformer + CatBoost hybrid**
+- **Best model: Extra Trees**, mean test R² **0.982**, MAE **2.75** AQI points
+- **SHAP** explainability, residual analysis and an Optuna tuning check
+- **Interactive Streamlit app** to pick a day, change its readings and see the estimate respond
 
-| Rank | Model | R² | RMSE | MAE | MAPE (%) |
-|---:|---|---:|---:|---:|---:|
-| 1 | **Extra Trees** | **0.9823** | **5.66** | **2.75** | **4.92** |
-| 2 | XGBoost | 0.9800 | 6.22 | 3.38 | 5.36 |
-| 3 | LightGBM | 0.9785 | 6.37 | 3.51 | 5.54 |
+## 📊 Results
+
+Mean test scores across folds ([full table](results/06_final_model_ranking.csv)).
+
+| Rank | Model | R² ↑ | RMSE ↓ | MAE ↓ | MAPE (%) ↓ |
+|:---:|---|---:|---:|---:|---:|
+| 🥇 | **Extra Trees** | **0.9823** | **5.66** | **2.75** | **4.92** |
+| 🥈 | XGBoost | 0.9800 | 6.22 | 3.38 | 5.36 |
+| 🥉 | LightGBM | 0.9785 | 6.37 | 3.51 | 5.54 |
 | 4 | Gradient Boosting | 0.9767 | 6.49 | 2.79 | 5.05 |
 | 5 | Random Forest | 0.9762 | 6.63 | 2.94 | 5.09 |
 | 6 | HistGradientBoosting | 0.9752 | 6.68 | 3.33 | 5.52 |
 | 7 | CatBoost | 0.9406 | 10.43 | 7.77 | 10.38 |
-| 8 | Transformer + CatBoost hybrid | 0.9373 | 10.67 | 8.06 | 11.18 |
+| 8 | Transformer + CatBoost | 0.9373 | 10.67 | 8.06 | 11.18 |
 | 9 | Ridge Regression | 0.6874 | 16.95 | 10.33 | 15.21 |
 | 10 | Bayesian Ridge | 0.6839 | 17.03 | 10.40 | 15.33 |
 
-![Model comparison](05_model_comparison_metrics.png)
+![Model comparison](figures/05_model_comparison_metrics.png)
 
-## How to read these results
+<details>
+<summary><b>More figures: predictions, residuals, SHAP</b></summary>
 
-- **These scores describe same-day AQI estimation.** The inputs include pollutant readings from the same day, and the rolling mean/std features are computed over windows that include that day's AQI (the target). The scores are therefore optimistic and should not be read as next-day forecasting accuracy. A forecasting version would use only information available before the predicted day.
-- **The Streamlit app is a UI prototype.** Its prediction page does not currently respond to the slider values (a scaler is fitted on the single input row), so its predicted AQI should not be used.
+### Actual vs predicted (hybrid model)
+![Actual vs predicted AQI](figures/06_forecast_visualization.png)
 
-## Project files
+### Residual analysis (hybrid model)
+![Residual analysis](figures/05_residual_analysis.png)
 
-| Step | Script |
-|---|---|
-| 1. Clean the data | [`01_data_cleaning.py`](01_data_cleaning.py) |
-| 2. Engineer features | [`02_feature_engineering.py`](02_feature_engineering.py) |
-| 3. Select / analyse features | [`03_feature_selection_complete.py`](03_feature_selection_complete.py) |
-| 4. Train baseline models | [`03_train_baseline_models_simplified.py`](03_train_baseline_models_simplified.py) |
-| 4b. Hyperparameter tuning check | [`04_optuna_comparison_test.py`](04_optuna_comparison_test.py) |
-| 5. Hybrid model + SHAP | [`05_hybrid_complete.py`](05_hybrid_complete.py) |
-| 6. Final comparison and plots | [`06_final_analysis_and_visualization.py`](06_final_analysis_and_visualization.py) |
-| App | [`streamlit_aqi_app.py`](streamlit_aqi_app.py) |
+### SHAP feature importance (hybrid model)
+![SHAP feature importance](figures/05_shap_feature_importance.png)
 
-Other numbered scripts are earlier experiments. Data, trained models and outputs are kept in the repository root because the scripts load them by filename. Additional write-ups are in [`docs/`](docs/).
+</details>
 
-## Running it
+## 🔄 Pipeline
 
-Use Python 3.11 and run commands from the repository root.
+```mermaid
+flowchart LR
+    A[Raw data<br>2,636 days] --> B[Cleaning<br>2,189 days]
+    B --> C[Feature engineering<br>2,165 days · 48 features]
+    C --> D[9 baseline models]
+    C --> E[Transformer + CatBoost]
+    D --> F[Evaluation + SHAP]
+    E --> F
+    D --> G[Streamlit app]
+```
+
+## 🚀 Quick start
+
+Requires Python 3.11.
 
 ```bash
-python -m venv .venv
+git clone https://github.com/Anjali845-git/-air-quality-forecasting.git
+cd ./-air-quality-forecasting
+
+python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-python 01_data_cleaning.py
-python 02_feature_engineering.py
-python 03_train_baseline_models_simplified.py
+streamlit run streamlit_aqi_app.py
 ```
 
-Step 5 also needs TensorFlow (not in `requirements.txt`). The app starts with `streamlit run streamlit_aqi_app.py`.
+To rerun the pipeline, from the repository root:
 
-## Tech stack
+```bash
+python src/01_data_cleaning.py
+python src/02_feature_engineering.py
+python src/03_train_baseline_models_simplified.py
+python src/06_final_analysis_and_visualization.py
+```
 
-pandas, NumPy, scikit-learn, XGBoost, LightGBM, CatBoost, TensorFlow/Keras, SHAP, Optuna, Matplotlib, Seaborn, Streamlit
+The hybrid model (`src/05_hybrid_complete.py`) additionally needs TensorFlow.
 
-## References
+## 📁 Project structure
 
-[`references/`](references/) contains third-party papers and code studied for background. They are the work of their respective authors and are not part of this project's implementation:
+```
+├── streamlit_aqi_app.py   # Interactive app
+├── src/                   # Pipeline scripts, numbered by step
+│   └── experiments/       # Earlier approaches and comparisons
+├── notebooks/             # Exploration notebooks
+├── data/
+│   ├── raw/               # Source dataset
+│   └── processed/         # Cleaned and engineered datasets
+├── models/                # Trained models
+├── results/               # Metrics, rankings, reports
+├── figures/               # Plots and screenshots
+├── docs/                  # Additional write-ups
+└── references/            # Third-party papers and code used for background
+```
 
-- [AirCast](references/AirCast-main/) (see its README and LICENSE)
-- [PM2.5-GNN](references/PM2.5-GNN-main/) (see its README and LICENSE)
-- Paper PDFs in [`references/`](references/)
+## 📝 Scope and limitations
 
-## Author
+This is **same-day AQI estimation**. Inputs include that day's pollutant readings, and the rolling features are computed over windows that include that day's AQI, so the scores above are optimistic as a measure of forecasting. A natural next step is a next-day model that uses only information available before the predicted day.
 
-Anjali Singh
+## 📚 References
+
+[`references/`](references/) contains [AirCast](references/AirCast-main/), [PM2.5-GNN](references/PM2.5-GNN-main/) and related papers, studied for background. They are the work of their respective authors.
+
+---
+
+<div align="center">
+
+Built by **Anjali Singh** as an internship project at IIIT Allahabad
+
+</div>

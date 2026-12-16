@@ -31,7 +31,7 @@ print("=" * 80)
 
 # Load data
 print("\n📚 Loading featured data...")
-df = pd.read_csv('air_quality_featured.csv')
+df = pd.read_csv('data/processed/air_quality_featured.csv')
 df['Date'] = pd.to_datetime(df['Date'])
 df = df.sort_values('Date').reset_index(drop=True)
 
@@ -278,7 +278,7 @@ axes[1, 1].set_title('Residuals Over Time')
 axes[1, 1].grid(True, alpha=0.3)
 
 plt.tight_layout()
-plt.savefig('05_residual_analysis.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/05_residual_analysis.png', dpi=300, bbox_inches='tight')
 print(f"\n✅ Saved: 05_residual_analysis.png")
 plt.close()
 
@@ -323,7 +323,7 @@ plt.figure(figsize=(12, 8))
 shap.summary_plot(shap_values, X_test_hybrid_last, plot_type="bar", show=False)
 plt.title('SHAP Feature Importance (Hybrid Model)')
 plt.tight_layout()
-plt.savefig('05_shap_feature_importance.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/05_shap_feature_importance.png', dpi=300, bbox_inches='tight')
 print(f"✅ Saved: 05_shap_feature_importance.png")
 plt.close()
 
@@ -341,7 +341,7 @@ for idx, feature_idx in enumerate(top_features_idx):
     ax.set_title(f'SHAP Dependence: Feature {feature_idx}')
 
 plt.tight_layout()
-plt.savefig('05_shap_dependence_plots.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/05_shap_dependence_plots.png', dpi=300, bbox_inches='tight')
 print(f"✅ Saved: 05_shap_dependence_plots.png")
 plt.close()
 
@@ -353,7 +353,7 @@ print("COMPARISON WITH BASELINE MODELS")
 print("=" * 80)
 
 try:
-    baseline_df = pd.read_csv('baseline_models_results.csv')
+    baseline_df = pd.read_csv('results/baseline_models_results.csv')
 
     # Add hybrid model results
     hybrid_row = pd.DataFrame({
@@ -372,7 +372,7 @@ try:
     print(comparison_df.to_string(index=False))
 
     # Save comparison
-    comparison_df.to_csv('05_hybrid_baseline_comparison.csv', index=False)
+    comparison_df.to_csv('results/05_hybrid_baseline_comparison.csv', index=False)
     print(f"\n✅ Saved: 05_hybrid_baseline_comparison.csv")
 
     # Visualization
@@ -397,7 +397,7 @@ try:
     axes[2].grid(True, alpha=0.3, axis='x')
 
     plt.tight_layout()
-    plt.savefig('05_model_comparison_metrics.png', dpi=300, bbox_inches='tight')
+    plt.savefig('figures/05_model_comparison_metrics.png', dpi=300, bbox_inches='tight')
     print(f"✅ Saved: 05_model_comparison_metrics.png")
     plt.close()
 
@@ -412,27 +412,27 @@ print("SAVING MODELS AND RESULTS")
 print("=" * 80)
 
 # Save hybrid metrics
-with open('05_hybrid_model_metrics.json', 'w') as f:
+with open('results/05_hybrid_model_metrics.json', 'w') as f:
     hybrid_results_json = {k: float(v) for k, v in hybrid_results.items()}
     json.dump(hybrid_results_json, f, indent=2)
 print("✅ Saved: 05_hybrid_model_metrics.json")
 
 # Save residual stats
-with open('05_residual_statistics.json', 'w') as f:
+with open('results/05_residual_statistics.json', 'w') as f:
     residual_stats_json = {k: float(v) for k, v in residual_stats.items()}
     json.dump(residual_stats_json, f, indent=2)
 print("✅ Saved: 05_residual_statistics.json")
 
 # Save final models
-all_transformer_models[-1].save('model_transformer_final.h5')
+all_transformer_models[-1].save('models/model_transformer_final.h5')
 print("✅ Saved: model_transformer_final.h5")
 
-with open('model_catboost_hybrid_final.pkl', 'wb') as f:
+with open('models/model_catboost_hybrid_final.pkl', 'wb') as f:
     pickle.dump(all_catboost_models[-1], f)
 print("✅ Saved: model_catboost_hybrid_final.pkl")
 
 # Save SHAP explainer
-with open('05_shap_explainer.pkl', 'wb') as f:
+with open('models/05_shap_explainer.pkl', 'wb') as f:
     pickle.dump(explainer, f)
 print("✅ Saved: 05_shap_explainer.pkl")
 
@@ -443,7 +443,7 @@ predictions_df = pd.DataFrame({
     'residuals': all_residuals_combined,
     'absolute_error': np.abs(all_y_test_combined - all_y_pred_combined)
 })
-predictions_df.to_csv('05_hybrid_predictions.csv', index=False)
+predictions_df.to_csv('results/05_hybrid_predictions.csv', index=False)
 print("✅ Saved: 05_hybrid_predictions.csv")
 
 # ============================================================================

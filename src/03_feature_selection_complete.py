@@ -28,7 +28,7 @@ print("\n" + "=" * 70)
 print("STEP 1: Loading Featured Data...")
 print("=" * 70)
 
-df = pd.read_csv('air_quality_featured.csv')
+df = pd.read_csv('data/processed/air_quality_featured.csv')
 print(f"✅ Loaded {len(df)} rows × {df.shape[1]} columns")
 
 # Separate features and target
@@ -243,11 +243,11 @@ print("=" * 70)
 
 # Dataset with optimal features only
 X_optimized = df[selected_features_optimal + ['AQI']].copy()
-X_optimized.to_csv('air_quality_features_optimized.csv', index=False)
+X_optimized.to_csv('data/processed/air_quality_features_optimized.csv', index=False)
 
 # Full featured dataset (for comparison)
 X_full = df.copy()
-X_full.to_csv('air_quality_features_full.csv', index=False)
+X_full.to_csv('data/processed/air_quality_features_full.csv', index=False)
 
 print(f"✅ Optimized dataset: air_quality_features_optimized.csv")
 print(f"   - Rows: {len(X_optimized)}")
@@ -264,14 +264,14 @@ print("STEP 10: Saving Feature Importance Reports...")
 print("=" * 70)
 
 # Save all importance rankings
-consensus_df.to_csv('feature_importance_consensus.csv', index=False)
-mi_df.to_csv('feature_importance_mutual_information.csv', index=False)
-rf_importance.to_csv('feature_importance_random_forest.csv', index=False)
-shap_importance.to_csv('feature_importance_shap.csv', index=False)
-rfecv_features.to_csv('feature_selection_rfecv.csv', index=False)
+consensus_df.to_csv('results/feature_importance_consensus.csv', index=False)
+mi_df.to_csv('results/feature_importance_mutual_information.csv', index=False)
+rf_importance.to_csv('results/feature_importance_random_forest.csv', index=False)
+shap_importance.to_csv('results/feature_importance_shap.csv', index=False)
+rfecv_features.to_csv('results/feature_selection_rfecv.csv', index=False)
 
 if boruta_available:
-    boruta_features.to_csv('feature_selection_boruta.csv', index=False)
+    boruta_features.to_csv('results/feature_selection_boruta.csv', index=False)
 
 print(f"✅ Saved feature importance reports:")
 print(f"   - feature_importance_consensus.csv")
@@ -297,7 +297,7 @@ plt.yticks(range(len(top_features)), top_features['Feature'].values)
 plt.xlabel('Consensus Importance Score', fontsize=12)
 plt.title('Top 25 Features - Consensus Ranking\n(Average of MI, RF, SHAP)', fontsize=14, fontweight='bold')
 plt.tight_layout()
-plt.savefig('plot_01_consensus_importance.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/plot_01_consensus_importance.png', dpi=300, bbox_inches='tight')
 print(f"✅ Saved: plot_01_consensus_importance.png")
 plt.close()
 
@@ -331,7 +331,7 @@ axes[1, 1].set_title('Consensus (Average)', fontweight='bold')
 
 plt.suptitle('Feature Importance Comparison - Top 15 Features', fontsize=16, fontweight='bold', y=1.00)
 plt.tight_layout()
-plt.savefig('plot_02_method_comparison.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/plot_02_method_comparison.png', dpi=300, bbox_inches='tight')
 print(f"✅ Saved: plot_02_method_comparison.png")
 plt.close()
 
@@ -354,7 +354,7 @@ for bar in bars:
             ha='center', va='bottom', fontsize=12, fontweight='bold')
 
 plt.tight_layout()
-plt.savefig('plot_03_feature_count_comparison.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/plot_03_feature_count_comparison.png', dpi=300, bbox_inches='tight')
 print(f"✅ Saved: plot_03_feature_count_comparison.png")
 plt.close()
 
@@ -426,7 +426,7 @@ FEATURE SELECTION ANALYSIS - SUMMARY REPORT
 print(summary)
 
 # Save summary to file
-with open('FEATURE_SELECTION_SUMMARY.txt', 'w') as f:
+with open('results/FEATURE_SELECTION_SUMMARY.txt', 'w') as f:
     f.write(summary)
 
 print("\n✅ Summary saved to: FEATURE_SELECTION_SUMMARY.txt")

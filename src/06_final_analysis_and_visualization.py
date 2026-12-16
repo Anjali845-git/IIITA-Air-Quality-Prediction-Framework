@@ -23,19 +23,19 @@ print("=" * 90)
 print("\n📚 Loading models and results...")
 
 # Load baseline results
-baseline_results = pd.read_csv('baseline_models_results.csv')
-hybrid_comparison = pd.read_csv('05_hybrid_baseline_comparison.csv')
+baseline_results = pd.read_csv('results/baseline_models_results.csv')
+hybrid_comparison = pd.read_csv('results/05_hybrid_baseline_comparison.csv')
 
 # Load hybrid metrics
-with open('05_hybrid_model_metrics.json', 'r') as f:
+with open('results/05_hybrid_model_metrics.json', 'r') as f:
     hybrid_metrics = json.load(f)
 
 # Load residual stats
-with open('05_residual_statistics.json', 'r') as f:
+with open('results/05_residual_statistics.json', 'r') as f:
     residual_stats = json.load(f)
 
 # Load predictions
-hybrid_predictions = pd.read_csv('05_hybrid_predictions.csv')
+hybrid_predictions = pd.read_csv('results/05_hybrid_predictions.csv')
 
 print(f"✅ Loaded all results")
 
@@ -57,7 +57,7 @@ print("\n📊 ALL MODELS RANKED BY TEST R² SCORE:")
 print(final_ranking.to_string(index=False))
 
 # Save final ranking
-final_ranking.to_csv('06_final_model_ranking.csv', index=False)
+final_ranking.to_csv('results/06_final_model_ranking.csv', index=False)
 print(f"\n✅ Saved: 06_final_model_ranking.csv")
 
 # ============================================================================
@@ -175,7 +175,7 @@ ax9.grid(True, alpha=0.3, axis='y')
 
 plt.suptitle('TASK 6: COMPREHENSIVE MODEL EVALUATION & COMPARISON',
              fontsize=14, fontweight='bold', y=0.995)
-plt.savefig('06_comprehensive_model_comparison.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/06_comprehensive_model_comparison.png', dpi=300, bbox_inches='tight')
 print("✅ Saved: 06_comprehensive_model_comparison.png")
 plt.close()
 
@@ -216,7 +216,7 @@ for idx, (start, end, title) in enumerate(sections):
 plt.suptitle('HYBRID MODEL: FORECAST VISUALIZATION ACROSS TIME SERIES',
              fontsize=14, fontweight='bold')
 plt.tight_layout()
-plt.savefig('06_forecast_visualization.png', dpi=300, bbox_inches='tight')
+plt.savefig('figures/06_forecast_visualization.png', dpi=300, bbox_inches='tight')
 print("✅ Saved: 06_forecast_visualization.png")
 plt.close()
 
@@ -228,7 +228,7 @@ print("\nCreating attention analysis...")
 try:
     import shap
     # Load SHAP explainer
-    with open('05_shap_explainer.pkl', 'rb') as f:
+    with open('models/05_shap_explainer.pkl', 'rb') as f:
         explainer = pickle.load(f)
 
     # Approximate attention weights from SHAP values
@@ -252,7 +252,7 @@ try:
 
     plt.suptitle('ATTENTION & INTERPRETABILITY ANALYSIS', fontsize=14, fontweight='bold')
     plt.tight_layout()
-    plt.savefig('06_attention_analysis.png', dpi=300, bbox_inches='tight')
+    plt.savefig('figures/06_attention_analysis.png', dpi=300, bbox_inches='tight')
     print("✅ Saved: 06_attention_analysis.png")
     plt.close()
 
@@ -472,7 +472,7 @@ Ready for production deployment!
 {'='*90}
 """
 
-with open('06_final_summary_report.txt', 'w') as f:
+with open('results/06_final_summary_report.txt', 'w') as f:
     f.write(summary_report)
 
 print(summary_report)
@@ -504,7 +504,7 @@ final_metrics = {
     'recommendation': 'Extra Trees for accuracy, Hybrid for interpretability'
 }
 
-with open('06_final_metrics.json', 'w') as f:
+with open('results/06_final_metrics.json', 'w') as f:
     json.dump(final_metrics, f, indent=2)
 
 print("\n✅ Saved: 06_final_metrics.json")

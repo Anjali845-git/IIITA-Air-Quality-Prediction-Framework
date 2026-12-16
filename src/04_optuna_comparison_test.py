@@ -21,7 +21,7 @@ print("=" * 80)
 
 # Load data
 print("\n📚 Loading data...")
-df = pd.read_csv('air_quality_featured.csv')
+df = pd.read_csv('data/processed/air_quality_featured.csv')
 df['Date'] = pd.to_datetime(df['Date'])
 df = df.sort_values('Date').reset_index(drop=True)
 
@@ -276,7 +276,7 @@ report = {
     }
 }
 
-with open('04_optuna_comparison_report.json', 'w') as f:
+with open('results/04_optuna_comparison_report.json', 'w') as f:
     json.dump(report, f, indent=2)
 
 print("\n✅ Saved: 04_optuna_comparison_report.json")
