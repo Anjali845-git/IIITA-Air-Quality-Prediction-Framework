@@ -1,0 +1,12 @@
+{
+  "intercept": 283.6073391260568,
+  "coefficients": {
+    "log_pm25": 26.050690017247476,
+    "temperature_2m_mean": -6.020283564326795,
+    "relative_humidity_2m_mean": -1.3190909650471787,
+    "wind_speed_10m_mean": -2.285977436497364,
+    "precipitation_sum": -0.05828318233635558
+  },
+  "error_80": 27.422623373765727,
+  "fitted_on": "2022-08-04 to 2023-10-27"
+}

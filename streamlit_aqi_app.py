@@ -13,6 +13,7 @@ from sklearn.preprocessing import StandardScaler
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
+import live  # noqa: E402
 from aqi import AQI_LEVELS, category, particulate_aqi  # noqa: E402
 
 st.set_page_config(page_title="Hyderabad AQI Prediction", page_icon="🌍", layout="wide")
@@ -78,6 +79,52 @@ def scale_figure(aqi):
     return fig
 
 
+@st.cache_data(ttl=3600, show_spinner="Fetching the latest data…")
+def load_outlook():
+    return live.outlook()
+
+
+def clock(time):
+    return f"{time:%I %p}".lstrip("0")
+
+
+def page_live():
+    st.header("Live outlook for Hyderabad")
+    try:
+        daily, hourly = load_outlook()
+    except Exception:  # network or provider problem: the other pages still work
+        daily = pd.DataFrame()
+    if len(daily) < 2:
+        st.warning("The live data service is not responding. Please try again later.")
+        return
+
+    error = live.load_calibration()["error_80"]
+    for column, (day, row), name in zip(st.columns(len(daily)), daily.iterrows(),
+                                        ["Today", "Tomorrow", "Day after"]):
+        column.metric(f"{name}, {day:%d %b}", f"{row['aqi']:.0f}")
+        column.markdown(f"**{category(row['aqi'])}**  \nLikely {row['low']:.0f} to {row['high']:.0f}")
+
+    tomorrow = daily.index[1]
+    st.subheader("Planning tomorrow")
+    st.info(live.ADVICE[category(daily["aqi"].iloc[1])])
+    window = live.cleanest_window(hourly, tomorrow)
+    if window is not None:
+        st.success(f"Cleanest 3 hours between 5 am and 9 pm: "
+                   f"**{clock(window)} to {clock(window + pd.Timedelta(hours=3))}**")
+    st.caption("Relative PM2.5 level by hour tomorrow (uncorrected model values, so compare hours, not amounts)")
+    hours = hourly.loc[str(tomorrow.date()), "pm2_5"]
+    st.bar_chart(pd.DataFrame({"Level": hours.to_numpy()}, index=hours.index.hour), height=220)
+
+    st.subheader("How accurate is this?")
+    st.markdown(f"The live feed is a global model that reads far below recorded levels in Hyderabad, so it is "
+                f"corrected using this project's data. On later days not used for fitting, 80% of errors "
+                f"were within ±{error:.0f} AQI points.")
+    st.dataframe(pd.read_csv(ROOT / "results/09_live_calibration.csv").round(1),
+                 use_container_width=True, hide_index=True)
+    st.caption("An estimate, not an official reading or medical advice; the correction was fitted on 2022-2023 "
+               "data. For official values see CPCB. Data: Open-Meteo.com (CC BY 4.0), CAMS.")
+
+
 def page_predict():
     st.header("Predict AQI")
     st.caption("Pick a day from the held-out period, then change its readings to see how the "
@@ -133,8 +180,8 @@ def page_comparison():
 
 def page_forecast():
     st.header("Next-day forecast")
-    st.markdown("Predicting tomorrow's AQI with only today's information, compared with "
-                "simply assuming tomorrow equals today.")
+    st.markdown("Predicting tomorrow's AQI from past station readings, compared with simply assuming "
+                "tomorrow equals today. The weather version uses observed weather for the target day.")
     st.dataframe(pd.read_csv(ROOT / "results/08_next_day_forecast.csv").round(3),
                  use_container_width=True, hide_index=True)
     st.image(str(ROOT / "figures/08_next_day_forecast.png"), use_column_width=True)
@@ -150,6 +197,6 @@ def page_explain():
 
 
 st.title("🌍 Hyderabad Air Quality Index")
-PAGES = {"🎯 Predict": page_predict, "📈 Model comparison": page_comparison,
+PAGES = {"🔴 Live outlook": page_live, "🎯 Predict": page_predict, "📈 Model comparison": page_comparison,
          "📅 Next-day forecast": page_forecast, "🔍 Explainability": page_explain}
 PAGES[st.sidebar.radio("Navigation", list(PAGES))]()

@@ -11,3 +11,4 @@ shap==0.42.1
 optuna==3.6.1
 openpyxl==3.1.5
 pyarrow==16.1.0
+requests>=2.31
