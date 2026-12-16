@@ -120,6 +120,8 @@ This is **same-day AQI estimation**. Inputs include that day's pollutant reading
 
 📄 [Internship report (PDF)](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf)
 
+🏅 [Internship certificate, IIIT Allahabad](docs/IIITA_Internship_Certificate.png)
+
 ## 📚 References
 
 [`references/`](references/) contains [AirCast](references/AirCast-main/), [PM2.5-GNN](references/PM2.5-GNN-main/) and related papers, studied for background. They are the work of their respective authors.
