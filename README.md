@@ -2,157 +2,137 @@
 
 # 🌍 Design and Development of an Intelligent Air Quality Prediction Framework
 
-### Internship Work · Department of Information Technology, IIIT Allahabad
-Under the supervision of **Prof. Manish Kumar** · May – July 2026
+### Summer Internship · Department of Information Technology, IIIT Allahabad
+Supervised by **Prof. Manish Kumar** · May – July 2026
 
-[📄 Internship Report](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf) · [🏅 Certificate](docs/IIITA_Internship_Certificate.png)
-
-End-to-end machine learning on 7 years of daily air quality and weather data, from raw readings to an interactive app.
-
+[![tests](https://github.com/Anjali845-git/IIITA-Air-Quality-Prediction-Framework/actions/workflows/tests.yml/badge.svg)](https://github.com/Anjali845-git/IIITA-Air-Quality-Prediction-Framework/actions/workflows/tests.yml)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-1.3-F7931E?logo=scikitlearn&logoColor=white)
-![XGBoost](https://img.shields.io/badge/XGBoost-2.0-006ACC)
-![LightGBM](https://img.shields.io/badge/LightGBM-4.5-9ACD32)
-![CatBoost](https://img.shields.io/badge/CatBoost-1.2-FFCC00)
 ![Streamlit](https://img.shields.io/badge/Streamlit-1.28-FF4B4B?logo=streamlit&logoColor=white)
 
-<img src="figures/app_screenshot.png" alt="Streamlit app predicting AQI for a day in Hyderabad" width="850">
+[Report](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf) · [Certificate](docs/IIITA_Internship_Certificate.png) · [Methodology](docs/METHODOLOGY.md)
+
+<img src="figures/app_screenshot.png" alt="Streamlit app estimating AQI for a day in Hyderabad" width="820">
 
 </div>
 
-## ✨ Highlights
+## Overview
 
-- **2,165 days** of data (2016–2023) and **48 input features**: pollutants, weather, lags, rolling statistics, calendar and interaction terms
-- **10 models compared** with 5-fold time-series cross-validation, including a custom **Transformer + CatBoost hybrid**
-- **Best model: Extra Trees**, mean test R² **0.982**, MAE **2.75** AQI points
-- **SHAP** explainability, residual analysis and an Optuna tuning check
-- **Interactive Streamlit app** to pick a day, change its readings and see the estimate respond
+An end-to-end machine learning project on seven years of daily air quality and weather data from Hyderabad, India. It compares ten models, tests whether their scores hold up, and serves the results in a Streamlit app.
 
-## 🖥️ Streamlit app
-
-An interactive dashboard built with Streamlit on top of the trained models ([`streamlit_aqi_app.py`](streamlit_aqi_app.py)).
-
-| Page | What you can do |
+| Question | Answer |
 |---|---|
-| 🎯 **Predict** | Pick a day and one of 6 models, adjust pollutant and weather readings, and compare the predicted AQI with the recorded one |
-| 📈 **Model Comparison** | See all 10 models ranked, with R² and RMSE charts |
-| 📊 **Dashboard** | Browse model comparison, actual vs predicted, residual and SHAP plots |
-| 📋 **About** | Read a short summary of the data, method and results |
+| **How well can ML estimate today's AQI from today's readings?** | Extra Trees is best of 10 models: R² **0.982**, MAE **2.75** |
+| **Is that impressive?** | Only partly. AQI is computed from pollutants, and the official formula with just PM2.5 and PM10 gets MAE **1.74** |
+| **Is there data leakage?** | A small amount. Removing it moves R² from 0.982 to **0.979** |
+| **Can it forecast tomorrow?** | Modestly: R² **0.845**, with RMSE 3% below assuming tomorrow equals today |
 
-Run it locally (after installing the requirements, see [Quick start](#-quick-start)):
+## Results
 
-```bash
-streamlit run streamlit_aqi_app.py
-```
+### Same-day estimation
 
-## 📊 Results
+Mean over 5 time-ordered folds ([all metrics](results/06_model_ranking.csv)):
 
-Mean test scores across folds ([full table](results/06_final_model_ranking.csv)).
+![Comparison of ten models by R² and MAE](figures/06_model_comparison.png)
 
-| Rank | Model | R² ↑ | RMSE ↓ | MAE ↓ | MAPE (%) ↓ |
-|:---:|---|---:|---:|---:|---:|
-| 🥇 | **Extra Trees** | **0.9823** | **5.66** | **2.75** | **4.92** |
-| 🥈 | XGBoost | 0.9800 | 6.22 | 3.38 | 5.36 |
-| 🥉 | LightGBM | 0.9785 | 6.37 | 3.51 | 5.54 |
-| 4 | Gradient Boosting | 0.9767 | 6.49 | 2.79 | 5.05 |
-| 5 | Random Forest | 0.9762 | 6.63 | 2.94 | 5.09 |
-| 6 | HistGradientBoosting | 0.9752 | 6.68 | 3.33 | 5.52 |
-| 7 | CatBoost | 0.9406 | 10.43 | 7.77 | 10.38 |
-| 8 | Transformer + CatBoost | 0.9373 | 10.67 | 8.06 | 11.18 |
-| 9 | Ridge Regression | 0.6874 | 16.95 | 10.33 | 15.21 |
-| 10 | Bayesian Ridge | 0.6839 | 17.03 | 10.40 | 15.33 |
+- Tree ensembles lead, which is common on small tabular datasets.
+- The Transformer + CatBoost hybrid ranks 8th and does not improve on plain CatBoost. The added complexity did not pay off.
+- Tuning Random Forest with Optuna raised R² by only 0.0004 ([details](results/04b_optuna_check.json)).
 
-![Model comparison](figures/05_model_comparison_metrics.png)
+### Do the scores hold up?
 
-<details>
-<summary><b>More figures: predictions, residuals, SHAP</b></summary>
+| Setup | R² | RMSE | MAE |
+|---|---:|---:|---:|
+| CPCB formula, PM2.5 and PM10 only (no ML) | 0.978 | 5.79 | **1.74** |
+| Extra Trees, original features | **0.982** | **5.66** | 2.75 |
+| Extra Trees, rolling features from past days only | 0.979 | 6.20 | 3.05 |
 
-### Actual vs predicted (hybrid model)
-![Actual vs predicted AQI](figures/06_forecast_visualization.png)
+### Next-day forecast
 
-### Residual analysis (hybrid model)
-![Residual analysis](figures/05_residual_analysis.png)
+Uses only information available the day before, on 2,446 days with no outliers removed:
 
-### SHAP feature importance (hybrid model)
-![SHAP feature importance](figures/05_shap_feature_importance.png)
+| Model | R² | RMSE | MAE |
+|---|---:|---:|---:|
+| Persistence (tomorrow = today) | 0.835 | 18.14 | **12.41** |
+| **Extra Trees** | **0.845** | **17.54** | 12.55 |
+| LightGBM | 0.823 | 18.57 | 13.64 |
 
-</details>
+Extra Trees has lower RMSE than persistence in all 5 folds, but not lower MAE: it helps on larger swings, not on typical days. Weather forecasts for the target day are the most promising next input.
 
-## 🔄 Pipeline
+![Next-day forecast against recorded AQI](figures/08_next_day_forecast.png)
 
-```mermaid
-flowchart LR
-    A[Raw data<br>2,636 days] --> B[Cleaning<br>2,189 days]
-    B --> C[Feature engineering<br>2,165 days · 48 features]
-    C --> D[9 baseline models]
-    C --> E[Transformer + CatBoost]
-    D --> F[Evaluation + SHAP]
-    E --> F
-    D --> G[Streamlit app]
-```
+## Streamlit app
 
-## 🚀 Quick start
+| Page | What it shows |
+|---|---|
+| 🎯 Predict | Pick a day and a model, adjust readings, and compare the estimate with the recorded AQI and the official formula |
+| 📈 Model comparison | All ten models and the validity checks |
+| 📅 Next-day forecast | Forecast results against persistence |
+| 🔍 Explainability | Feature importance, SHAP and residuals |
+
+## Run it
 
 Requires Python 3.11.
 
 ```bash
 git clone https://github.com/Anjali845-git/IIITA-Air-Quality-Prediction-Framework.git
 cd IIITA-Air-Quality-Prediction-Framework
-
-python3.11 -m venv .venv
-source .venv/bin/activate
+python3.11 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
 streamlit run streamlit_aqi_app.py
 ```
 
-To rerun the pipeline, from the repository root:
+<details>
+<summary><b>Reproduce the results</b></summary>
+
+Run from the repository root:
 
 ```bash
 python src/01_data_cleaning.py
 python src/02_feature_engineering.py
-python src/03_train_baseline_models_simplified.py
-python src/06_final_analysis_and_visualization.py
+python src/04_train_models.py
+python src/06_model_comparison.py
+python src/07_validity_checks.py
+python src/08_next_day_forecast.py
+
+pip install pytest && pytest      # tests
 ```
 
-The hybrid model (`src/05_hybrid_complete.py`) additionally needs TensorFlow.
+Optional: `src/03_feature_selection.py` and `src/04b_optuna_check.py` (both slow), and `src/05_hybrid_model.py`, which needs `pip install -r requirements-hybrid.txt`.
 
-## 📁 Project structure
+</details>
+
+## Structure
 
 ```
-├── streamlit_aqi_app.py   # Interactive app
-├── src/                   # Pipeline scripts, numbered by step
-│   └── experiments/       # Earlier approaches and comparisons
-├── notebooks/             # Exploration notebooks
-├── data/
-│   ├── raw/               # Source dataset
-│   └── processed/         # Cleaned and engineered datasets
-├── models/                # Trained models
-├── results/               # Metrics, rankings, reports
-├── figures/               # Plots and screenshots
-├── docs/                  # Additional write-ups
-└── references/            # Third-party papers and code used for background
+├── streamlit_aqi_app.py    # Interactive app
+├── src/
+│   ├── aqi.py                    # CPCB AQI scale and formula
+│   ├── 01_data_cleaning.py       # 2,636 raw days → 2,189
+│   ├── 02_feature_engineering.py # 48 features, 2,165 days
+│   ├── 03_feature_selection.py   # Mutual information, RF, SHAP, RFECV
+│   ├── 04_train_models.py        # 9 baseline models
+│   ├── 04b_optuna_check.py       # Is tuning worth it?
+│   ├── 05_hybrid_model.py        # Transformer encoder + CatBoost
+│   ├── 06_model_comparison.py    # Ranking of all 10 models
+│   ├── 07_validity_checks.py     # Formula benchmark and leakage test
+│   └── 08_next_day_forecast.py   # Forecast against persistence
+├── tests/                  # Run on every push
+├── data/  models/  results/  figures/
+└── docs/                   # Methodology, report, certificate
 ```
 
-## 📝 Scope and limitations
+## Limitations
 
-This is **same-day AQI estimation**. Inputs include that day's pollutant readings, and the rolling features are computed over windows that include that day's AQI, so the scores above are optimistic as a measure of forecasting. A natural next step is a next-day model that uses only information available before the predicted day.
+- The cleaning step behind the same-day models removed nearly all "Poor" and "Very Poor" days, so they are unreliable in severe pollution.
+- The data is a single city-level series, and its original provider is not documented.
+- This is a study project, not a health advisory tool.
 
-## 🎓 Work at IIIT Allahabad
+[Methodology](docs/METHODOLOGY.md) covers the reasoning, all limitations, and where this repository corrects the internship report.
 
-This project was carried out as a summer internship at the **Department of Information Technology, Indian Institute of Information Technology, Allahabad**, from 22 May to 22 July 2026, under the supervision of **Prof. Manish Kumar**.
+## Credits
 
-- 📄 [Internship report](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf)
-- 🏅 [Internship certificate issued by IIIT Allahabad](docs/IIITA_Internship_Certificate.png)
-
-## 📚 References
-
-[`references/`](references/) contains [AirCast](references/AirCast-main/), [PM2.5-GNN](references/PM2.5-GNN-main/) and related papers, studied for background. They are the work of their respective authors.
-
----
-
-<div align="center">
+Data: [kkarthiks1/Hyderabad-Air-Quality-Data](https://github.com/kkarthiks1/Hyderabad-Air-Quality-Data). AQI scale: Central Pollution Control Board, India.
 
 **Anjali Singh** · Summer Intern, IIIT Allahabad (2026)
-
-</div>

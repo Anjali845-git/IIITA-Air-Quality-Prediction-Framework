@@ -27,12 +27,13 @@ print("\n" + "=" * 60)
 print("STEP 1: Creating LAG Features (Past Values)...")
 print("=" * 60)
 
-# Lag features for AQI (yesterday, 3 days ago, 7 days ago, etc.)
+# The data is daily: the 'h' suffix is historical naming and means rows (days), not hours.
+# Cleaning removes some days, so a lag can occasionally span a calendar gap.
 lag_periods = [1, 3, 6, 12, 24]
 
 for lag in lag_periods:
     df[f'AQI_lag_{lag}h'] = df['AQI'].shift(lag)
-    print(f"✅ Created AQI_lag_{lag}h (AQI from {lag} hours ago)")
+    print(f"✅ Created AQI_lag_{lag}h (AQI {lag} rows/days earlier)")
 
 # ============================================
 # FEATURE ENGINEERING STEP 2: ROLLING FEATURES
@@ -41,7 +42,9 @@ print("\n" + "=" * 60)
 print("STEP 2: Creating ROLLING Features (Moving Averages)...")
 print("=" * 60)
 
-# Rolling mean and std for AQI
+# Rolling mean and std for AQI.
+# NOTE: each window includes the current day's AQI (the target). This suits same-day
+# estimation only; src/07_validity_checks.py measures the effect of removing it.
 windows = [3, 6, 12, 24]
 
 for window in windows:
@@ -64,7 +67,7 @@ df['quarter'] = df['Date'].dt.quarter
 df['dayofweek'] = df['Date'].dt.dayofweek
 df['dayofyear'] = df['Date'].dt.dayofyear
 
-# Create is_night (8 PM to 6 AM is typically polluted)
+# With daily data hour is always 0, so hour and is_night are constant and carry no signal
 df['is_night'] = ((df['hour'] >= 20) | (df['hour'] < 6)).astype(int)
 
 # Create is_weekend

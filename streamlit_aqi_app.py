@@ -1,5 +1,6 @@
 """Streamlit app: explore AQI predictions for Hyderabad with the trained models."""
 import pickle
+import sys
 import warnings
 from pathlib import Path
 
@@ -11,6 +12,8 @@ from sklearn.preprocessing import StandardScaler
 
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+from aqi import AQI_LEVELS, category, particulate_aqi  # noqa: E402
 
 st.set_page_config(page_title="Hyderabad AQI Prediction", page_icon="🌍", layout="wide")
 
@@ -62,19 +65,11 @@ def load_data():
     return X, df[["Date", "AQI"]], scaler, list(test_idx)
 
 
-def category(aqi):
-    for limit, label in [(50, "Good"), (100, "Moderate"),
-                         (150, "Unhealthy for Sensitive Groups"), (200, "Unhealthy")]:
-        if aqi <= limit:
-            return label
-    return "Very Unhealthy"
-
-
 def scale_figure(aqi):
     fig, ax = plt.subplots(figsize=(12, 1.6))
-    top = max(300, aqi + 20)
-    edges = [0, 50, 100, 150, 200, top]
-    colors = ["#2e9e44", "#f2cf3a", "#f28c28", "#d7301f", "#7f0000"]
+    top = AQI_LEVELS[-1]
+    edges = AQI_LEVELS
+    colors = ["#2e9e44", "#a3c853", "#f2cf3a", "#f28c28", "#d7301f", "#7f0000"]
     for start, end, color in zip(edges, edges[1:], colors):
         ax.barh(0, end - start, left=start, height=0.3, color=color)
     ax.axvline(aqi, color="#1f4fbf", linestyle="--", linewidth=2.5, label=f"Prediction: {aqi:.1f}")
@@ -111,10 +106,12 @@ def page_predict():
     actual = float(meta.at[i, "AQI"])
 
     st.subheader("Result")
-    m1, m2, m3 = st.columns(3)
+    m1, m2, m3, m4 = st.columns(4)
     m1.metric("Predicted AQI", f"{prediction:.1f}")
     m2.metric("Recorded AQI that day", f"{actual:.0f}")
-    m3.metric("Predicted category", category(prediction))
+    m3.metric("Category (CPCB)", category(prediction))
+    formula = float(particulate_aqi(row["PM2.5 (ug/m3)"].iloc[0], row["PM10 (ug/m3)"].iloc[0]))
+    m4.metric("Official formula (PM only)", f"{formula:.1f}")
     fig = scale_figure(prediction)
     st.pyplot(fig)
     plt.close(fig)
@@ -123,47 +120,36 @@ def page_predict():
 
 
 def page_comparison():
-    st.header("Model comparison")
-    ranking = pd.read_csv(ROOT / "results/06_final_model_ranking.csv")
+    st.header("Same-day models")
+    ranking = pd.read_csv(ROOT / "results/06_model_ranking.csv")
     st.dataframe(ranking.round(4), use_container_width=True, hide_index=True)
-    c1, c2 = st.columns(2)
-    for box, metric, color in [(c1, "Test R²", "#2a788e"), (c2, "RMSE", "#d1495b")]:
-        fig, ax = plt.subplots(figsize=(8, 5))
-        ax.barh(ranking["Model"], ranking[metric], color=color)
-        ax.invert_yaxis()
-        ax.set_xlabel(metric)
-        fig.tight_layout()
-        box.pyplot(fig)
-        plt.close(fig)
+    st.image(str(ROOT / "figures/06_model_comparison.png"), use_column_width=True)
+    st.header("How far can these scores be trusted?")
+    st.markdown("AQI is calculated from pollutant readings, so the official formula is the "
+                "real benchmark for same-day estimation.")
+    st.dataframe(pd.read_csv(ROOT / "results/07_validity_checks.csv").round(3),
+                 use_container_width=True, hide_index=True)
 
 
-def page_dashboard():
-    st.header("Analysis dashboard")
-    for title, name in [("Model comparison", "06_comprehensive_model_comparison.png"),
-                        ("Actual vs predicted (hybrid model)", "06_forecast_visualization.png"),
-                        ("Residual analysis (hybrid model)", "05_residual_analysis.png"),
-                        ("SHAP feature importance (hybrid model)", "05_shap_feature_importance.png")]:
+def page_forecast():
+    st.header("Next-day forecast")
+    st.markdown("Predicting tomorrow's AQI with only today's information, compared with "
+                "simply assuming tomorrow equals today.")
+    st.dataframe(pd.read_csv(ROOT / "results/08_next_day_forecast.csv").round(3),
+                 use_container_width=True, hide_index=True)
+    st.image(str(ROOT / "figures/08_next_day_forecast.png"), use_column_width=True)
+
+
+def page_explain():
+    st.header("What drives the predictions")
+    for title, name in [("Feature importance (mutual information, random forest, SHAP)", "03_feature_importance.png"),
+                        ("SHAP importance (hybrid model)", "05_shap_feature_importance.png"),
+                        ("Residuals (hybrid model)", "05_residual_analysis.png")]:
         st.subheader(title)
         st.image(str(ROOT / "figures" / name), use_column_width=True)
 
 
-def page_about():
-    st.header("About this project")
-    st.markdown("""
-An end-to-end machine learning project on daily air quality and weather data from
-Hyderabad, India (August 2016 – October 2023).
-
-- **Data:** 2,165 days with 48 input features
-- **Models:** 9 regression models and a Transformer + CatBoost hybrid
-- **Validation:** 5-fold `TimeSeriesSplit`
-- **Best model:** Extra Trees (mean test R² 0.9823, RMSE 5.66, MAE 2.75)
-
-The rolling features include the same day's AQI, so these scores describe same-day
-estimation and are optimistic as a measure of forecasting.
-""")
-
-
 st.title("🌍 Hyderabad Air Quality Index")
-PAGES = {"🎯 Predict": page_predict, "📈 Model Comparison": page_comparison,
-         "📊 Dashboard": page_dashboard, "📋 About": page_about}
+PAGES = {"🎯 Predict": page_predict, "📈 Model comparison": page_comparison,
+         "📅 Next-day forecast": page_forecast, "🔍 Explainability": page_explain}
 PAGES[st.sidebar.radio("Navigation", list(PAGES))]()
