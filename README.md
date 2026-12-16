@@ -1,6 +1,11 @@
 <div align="center">
 
-# 🌍 Air Quality Index Prediction · Hyderabad
+# 🌍 Design and Development of an Intelligent Air Quality Prediction Framework
+
+### Internship Work · Department of Information Technology, IIIT Allahabad
+Under the supervision of **Prof. Manish Kumar** · May – July 2026
+
+[📄 Internship Report](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf) · [🏅 Certificate](docs/IIITA_Internship_Certificate.png)
 
 End-to-end machine learning on 7 years of daily air quality and weather data, from raw readings to an interactive app.
 
@@ -116,11 +121,12 @@ The hybrid model (`src/05_hybrid_complete.py`) additionally needs TensorFlow.
 
 This is **same-day AQI estimation**. Inputs include that day's pollutant readings, and the rolling features are computed over windows that include that day's AQI, so the scores above are optimistic as a measure of forecasting. A natural next step is a next-day model that uses only information available before the predicted day.
 
-## 🎓 Internship
+## 🎓 Work at IIIT Allahabad
 
-📄 [Internship report (PDF)](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf)
+This project was carried out as a summer internship at the **Department of Information Technology, Indian Institute of Information Technology, Allahabad**, from 22 May to 22 July 2026, under the supervision of **Prof. Manish Kumar**.
 
-🏅 [Internship certificate, IIIT Allahabad](docs/IIITA_Internship_Certificate.png)
+- 📄 [Internship report](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf)
+- 🏅 [Internship certificate issued by IIIT Allahabad](docs/IIITA_Internship_Certificate.png)
 
 ## 📚 References
 
@@ -130,6 +136,6 @@ This is **same-day AQI estimation**. Inputs include that day's pollutant reading
 
 <div align="center">
 
-Built by **Anjali Singh** as an internship project at IIIT Allahabad
+**Anjali Singh** · Summer Intern, IIIT Allahabad (2026)
 
 </div>
