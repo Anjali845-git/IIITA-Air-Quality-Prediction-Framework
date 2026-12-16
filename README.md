@@ -116,6 +116,10 @@ The hybrid model (`src/05_hybrid_complete.py`) additionally needs TensorFlow.
 
 This is **same-day AQI estimation**. Inputs include that day's pollutant readings, and the rolling features are computed over windows that include that day's AQI, so the scores above are optimistic as a measure of forecasting. A natural next step is a next-day model that uses only information available before the predicted day.
 
+## 🎓 Internship
+
+📄 [Internship report (PDF)](docs/AQI_Forecasting_Internship_Report_Anjali_Singh.pdf)
+
 ## 📚 References
 
 [`references/`](references/) contains [AirCast](references/AirCast-main/), [PM2.5-GNN](references/PM2.5-GNN-main/) and related papers, studied for background. They are the work of their respective authors.
