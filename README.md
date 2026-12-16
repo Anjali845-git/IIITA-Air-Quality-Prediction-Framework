@@ -79,8 +79,8 @@ flowchart LR
 Requires Python 3.11.
 
 ```bash
-git clone https://github.com/Anjali845-git/-air-quality-forecasting.git
-cd ./-air-quality-forecasting
+git clone https://github.com/Anjali845-git/IIITA-Air-Quality-Prediction-Framework.git
+cd IIITA-Air-Quality-Prediction-Framework
 
 python3.11 -m venv .venv
 source .venv/bin/activate
