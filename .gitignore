@@ -8,7 +8,6 @@ env/
 .env
 .env.*
 !.env.example
-.claude/
 .vscode/
 .idea/
 catboost_info/
