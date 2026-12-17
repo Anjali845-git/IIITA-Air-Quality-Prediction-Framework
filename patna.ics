@@ -8,8 +8,8 @@ REFRESH-INTERVAL;VALUE=DURATION:PT6H
 X-PUBLISHED-TTL:PT6H
 BEGIN:VEVENT
 UID:2026-12-17-patna@bahar-jaayein
-DTSTAMP:20261216T183714Z
-LAST-MODIFIED:20261216T183714Z
+DTSTAMP:20261217T022302Z
+LAST-MODIFIED:20261217T022302Z
 DTSTART:20261217T073000Z
 DTEND:20261217T103000Z
 SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~158
@@ -26,12 +26,12 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-18-patna@bahar-jaayein
-DTSTAMP:20261216T183714Z
-LAST-MODIFIED:20261216T183714Z
+DTSTAMP:20261217T022302Z
+LAST-MODIFIED:20261217T022302Z
 DTSTART:20261218T083000Z
 DTEND:20261218T113000Z
-SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~124
-DESCRIPTION:AQI about 124 (Moderate)\, likely 82 to 192. Keep it short and
+SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~137
+DESCRIPTION:AQI about 137 (Moderate)\, likely 94 to 205. Keep it short and
   wear an N95.\n\nNo days graded yet. Station readings arrive about 3 days
   later.\n\nAn estimate\, not an official reading or medical advice. Data:
   Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
@@ -39,7 +39,25 @@ TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT30M
-DESCRIPTION:😷 Cleanest hours · bad air risk\, AQI ~124
+DESCRIPTION:😷 Cleanest hours · bad air risk\, AQI ~137
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-19-patna@bahar-jaayein
+DTSTAMP:20261217T022302Z
+LAST-MODIFIED:20261217T022302Z
+DTSTART:20261219T083000Z
+DTEND:20261219T113000Z
+SUMMARY:🌤️ Best time to go out · AQI ~116
+DESCRIPTION:AQI about 116 (Moderate)\, likely 98 to 140.\n\nNo days graded
+  yet. Station readings arrive about 3 days later.\n\nAn estimate\, not an
+  official reading or medical advice. Data: Open-Meteo (CC BY 4.0)\, CAMS\
+ , OpenAQ.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:🌤️ Best time to go out · AQI ~116
 END:VALARM
 END:VEVENT
 END:VCALENDAR
