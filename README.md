@@ -6,6 +6,7 @@ Written automatically every day. Each forecast is frozen at 5 am, then graded ag
 
 | Day | Suggested | Forecast AQI | Recorded AQI | Verdict |
 |---|---|---|---|---|
-| 2026-12-19 | 2 PM to 5 PM | 116 (98 to 140) |  | ⏳ Waiting |
+| 2026-12-20 | 1 PM to 4 PM | 124 (81 to 191) |  | ⏳ Waiting |
+| 2026-12-19 | 2 PM to 5 PM | 142 (100 to 210) |  | ⏳ Waiting |
 | 2026-12-18 | 2 PM to 5 PM | 137 (94 to 205) |  | ⏳ Waiting |
 | 2026-12-17 | 1 PM to 4 PM | 158 (115 to 226) |  | ⏳ Waiting |

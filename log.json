@@ -18,12 +18,21 @@
   "alert": true
  },
  "2026-12-19": {
-  "issued": "2026-12-17 07:53",
+  "issued": "2026-12-18 06:59",
   "start": 14,
   "comfortable": true,
-  "aqi": 116,
-  "low": 98,
-  "high": 140,
-  "alert": false
+  "aqi": 142,
+  "low": 100,
+  "high": 210,
+  "alert": true
+ },
+ "2026-12-20": {
+  "issued": "2026-12-18 06:59",
+  "start": 13,
+  "comfortable": true,
+  "aqi": 124,
+  "low": 81,
+  "high": 191,
+  "alert": true
  }
 }
