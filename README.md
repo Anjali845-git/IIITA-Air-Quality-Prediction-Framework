@@ -8,12 +8,13 @@ Recorded AQI fell inside the forecast range on 4 of 5 days.
 
 | Day | Suggested | Forecast AQI | Recorded AQI | Verdict |
 |---|---|---|---|---|
-| 2026-12-27 | 2 PM to 5 PM | 140 (97 to 208) |  | ⏳ Waiting |
+| 2026-12-28 | 1 PM to 4 PM | 141 (99 to 209) |  | ⏳ Waiting |
+| 2026-12-27 | 1 PM to 4 PM | 141 (98 to 209) |  | ⏳ Waiting |
 | 2026-12-26 | 1 PM to 4 PM | 152 (109 to 220) |  | ⏳ Waiting |
 | 2026-12-25 | 1 PM to 4 PM | 164 (121 to 232) |  | ⏳ Waiting |
 | 2026-12-24 | 1 PM to 4 PM | 159 (116 to 227) |  | ⏳ Waiting |
 | 2026-12-23 | 1 PM to 4 PM | 154 (112 to 222) |  | ⏳ Waiting |
-| 2026-12-22 | 1 PM to 4 PM | 150 (107 to 218) |  | ⏳ Waiting |
+| 2026-12-22 | 1 PM to 4 PM | 150 (107 to 218) |  | ➖ Not graded: station data missing |
 | 2026-12-21 | 1 PM to 4 PM | 151 (108 to 218) | 148 | ✅ Right: air was 11% cleaner than the day's average |
 | 2026-12-20 | 1 PM to 4 PM | 154 (111 to 222) | 122 | ❌ Wrong: air was 4% dirtier than the day's average |
 | 2026-12-19 | 2 PM to 5 PM | 142 (100 to 210) | 115 | ❌ Wrong: air was 3% dirtier than the day's average |
