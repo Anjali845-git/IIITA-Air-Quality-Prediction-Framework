@@ -88,7 +88,11 @@
   "aqi": 154,
   "low": 112,
   "high": 222,
-  "alert": true
+  "alert": true,
+  "result": {
+   "cleaner": -63.2,
+   "usual": -63.2
+  }
  },
  "2026-12-24": {
   "issued": "2026-12-23 07:47",
@@ -127,12 +131,21 @@
   "alert": true
  },
  "2026-12-28": {
-  "issued": "2026-12-26 07:50",
+  "issued": "2026-12-27 06:59",
   "start": 13,
   "comfortable": true,
-  "aqi": 141,
-  "low": 99,
-  "high": 209,
+  "aqi": 117,
+  "low": 74,
+  "high": 185,
+  "alert": true
+ },
+ "2026-12-29": {
+  "issued": "2026-12-27 06:59",
+  "start": 13,
+  "comfortable": true,
+  "aqi": 110,
+  "low": 67,
+  "high": 178,
   "alert": true
  }
 }

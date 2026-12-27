@@ -8,110 +8,105 @@ REFRESH-INTERVAL;VALUE=DURATION:PT6H
 X-PUBLISHED-TTL:PT6H
 BEGIN:VEVENT
 UID:2026-12-17-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261217T073000Z
 DTEND:20261217T103000Z
 SUMMARY:❌ Wrong: air was 18% dirtier than the day's average
 DESCRIPTION:AQI about 158 (Moderate)\, likely 115 to 226. Recorded: 113.\n
- \nScore so far: right on 2 of 5 days. Always going out 1 to 4 PM: 2 of 5.
+ \nScore so far: right on 2 of 6 days. Always going out 1 to 4 PM: 2 of 6.
  \n\nAn estimate\, not an official reading or medical advice. Data: Open-M
  eteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-18-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261218T083000Z
 DTEND:20261218T113000Z
 SUMMARY:✅ Right: air was 12% cleaner than the day's average
 DESCRIPTION:AQI about 137 (Moderate)\, likely 94 to 205. Recorded: 120.\n\
- nScore so far: right on 2 of 5 days. Always going out 1 to 4 PM: 2 of 5.\
+ nScore so far: right on 2 of 6 days. Always going out 1 to 4 PM: 2 of 6.\
  n\nAn estimate\, not an official reading or medical advice. Data: Open-Me
  teo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-19-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261219T083000Z
 DTEND:20261219T113000Z
 SUMMARY:❌ Wrong: air was 3% dirtier than the day's average
 DESCRIPTION:AQI about 142 (Moderate)\, likely 100 to 210. Recorded: 115.\n
- \nScore so far: right on 2 of 5 days. Always going out 1 to 4 PM: 2 of 5.
+ \nScore so far: right on 2 of 6 days. Always going out 1 to 4 PM: 2 of 6.
  \n\nAn estimate\, not an official reading or medical advice. Data: Open-M
  eteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-20-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261220T073000Z
 DTEND:20261220T103000Z
 SUMMARY:❌ Wrong: air was 4% dirtier than the day's average
 DESCRIPTION:AQI about 154 (Moderate)\, likely 111 to 222. Recorded: 122.\n
- \nScore so far: right on 2 of 5 days. Always going out 1 to 4 PM: 2 of 5.
+ \nScore so far: right on 2 of 6 days. Always going out 1 to 4 PM: 2 of 6.
  \n\nAn estimate\, not an official reading or medical advice. Data: Open-M
  eteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-21-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261221T073000Z
 DTEND:20261221T103000Z
 SUMMARY:✅ Right: air was 11% cleaner than the day's average
 DESCRIPTION:AQI about 151 (Moderate)\, likely 108 to 218. Recorded: 148.\n
- \nScore so far: right on 2 of 5 days. Always going out 1 to 4 PM: 2 of 5.
+ \nScore so far: right on 2 of 6 days. Always going out 1 to 4 PM: 2 of 6.
  \n\nAn estimate\, not an official reading or medical advice. Data: Open-M
  eteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-22-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261222T073000Z
 DTEND:20261222T103000Z
 SUMMARY:➖ Not graded: station data missing
 DESCRIPTION:AQI about 150 (Moderate)\, likely 107 to 218.\n\nScore so far:
-  right on 2 of 5 days. Always going out 1 to 4 PM: 2 of 5.\n\nAn estimate
+  right on 2 of 6 days. Always going out 1 to 4 PM: 2 of 6.\n\nAn estimate
  \, not an official reading or medical advice. Data: Open-Meteo (CC BY 4.0
  )\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-23-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261223T073000Z
 DTEND:20261223T103000Z
-SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~154
-DESCRIPTION:AQI about 154 (Moderate)\, likely 112 to 222. Keep it short an
- d wear an N95.\n\nScore so far: right on 2 of 5 days. Always going out 1 
- to 4 PM: 2 of 5.\n\nAn estimate\, not an official reading or medical advi
- ce. Data: Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
+SUMMARY:❌ Wrong: air was 63% dirtier than the day's average
+DESCRIPTION:AQI about 154 (Moderate)\, likely 112 to 222.\n\nScore so far:
+  right on 2 of 6 days. Always going out 1 to 4 PM: 2 of 6.\n\nAn estimate
+ \, not an official reading or medical advice. Data: Open-Meteo (CC BY 4.0
+ )\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-TRIGGER:-PT30M
-DESCRIPTION:😷 Cleanest hours · bad air risk\, AQI ~154
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-24-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261224T073000Z
 DTEND:20261224T103000Z
 SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~159
 DESCRIPTION:AQI about 159 (Moderate)\, likely 116 to 227. Keep it short an
- d wear an N95.\n\nScore so far: right on 2 of 5 days. Always going out 1 
- to 4 PM: 2 of 5.\n\nAn estimate\, not an official reading or medical advi
+ d wear an N95.\n\nScore so far: right on 2 of 6 days. Always going out 1 
+ to 4 PM: 2 of 6.\n\nAn estimate\, not an official reading or medical advi
  ce. Data: Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -122,14 +117,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-25-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261225T073000Z
 DTEND:20261225T103000Z
 SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~164
 DESCRIPTION:AQI about 164 (Moderate)\, likely 121 to 232. Keep it short an
- d wear an N95.\n\nScore so far: right on 2 of 5 days. Always going out 1 
- to 4 PM: 2 of 5.\n\nAn estimate\, not an official reading or medical advi
+ d wear an N95.\n\nScore so far: right on 2 of 6 days. Always going out 1 
+ to 4 PM: 2 of 6.\n\nAn estimate\, not an official reading or medical advi
  ce. Data: Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -140,14 +135,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-26-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261226T073000Z
 DTEND:20261226T103000Z
 SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~152
 DESCRIPTION:AQI about 152 (Moderate)\, likely 109 to 220. Keep it short an
- d wear an N95.\n\nScore so far: right on 2 of 5 days. Always going out 1 
- to 4 PM: 2 of 5.\n\nAn estimate\, not an official reading or medical advi
+ d wear an N95.\n\nScore so far: right on 2 of 6 days. Always going out 1 
+ to 4 PM: 2 of 6.\n\nAn estimate\, not an official reading or medical advi
  ce. Data: Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -158,14 +153,14 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-27-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261227T073000Z
 DTEND:20261227T103000Z
 SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~141
 DESCRIPTION:AQI about 141 (Moderate)\, likely 98 to 209. Keep it short and
-  wear an N95.\n\nScore so far: right on 2 of 5 days. Always going out 1 t
- o 4 PM: 2 of 5.\n\nAn estimate\, not an official reading or medical advic
+  wear an N95.\n\nScore so far: right on 2 of 6 days. Always going out 1 t
+ o 4 PM: 2 of 6.\n\nAn estimate\, not an official reading or medical advic
  e. Data: Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
@@ -176,20 +171,38 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:2026-12-28-patna@bahar-jaayein
-DTSTAMP:20261226T022021Z
-LAST-MODIFIED:20261226T022021Z
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
 DTSTART:20261228T073000Z
 DTEND:20261228T103000Z
-SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~141
-DESCRIPTION:AQI about 141 (Moderate)\, likely 99 to 209. Keep it short and
-  wear an N95.\n\nScore so far: right on 2 of 5 days. Always going out 1 t
- o 4 PM: 2 of 5.\n\nAn estimate\, not an official reading or medical advic
+SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~117
+DESCRIPTION:AQI about 117 (Moderate)\, likely 74 to 185. Keep it short and
+  wear an N95.\n\nScore so far: right on 2 of 6 days. Always going out 1 t
+ o 4 PM: 2 of 6.\n\nAn estimate\, not an official reading or medical advic
  e. Data: Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
 TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
 TRIGGER:-PT30M
-DESCRIPTION:😷 Cleanest hours · bad air risk\, AQI ~141
+DESCRIPTION:😷 Cleanest hours · bad air risk\, AQI ~117
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2026-12-29-patna@bahar-jaayein
+DTSTAMP:20261227T012918Z
+LAST-MODIFIED:20261227T012918Z
+DTSTART:20261229T073000Z
+DTEND:20261229T103000Z
+SUMMARY:😷 Cleanest hours · bad air risk\, AQI ~110
+DESCRIPTION:AQI about 110 (Moderate)\, likely 67 to 178. Keep it short and
+  wear an N95.\n\nScore so far: right on 2 of 6 days. Always going out 1 t
+ o 4 PM: 2 of 6.\n\nAn estimate\, not an official reading or medical advic
+ e. Data: Open-Meteo (CC BY 4.0)\, CAMS\, OpenAQ.
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT30M
+DESCRIPTION:😷 Cleanest hours · bad air risk\, AQI ~110
 END:VALARM
 END:VEVENT
 END:VCALENDAR
