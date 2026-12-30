@@ -8,7 +8,8 @@ Recorded AQI fell inside the forecast range on 4 of 5 days.
 
 | Day | Suggested | Forecast AQI | Recorded AQI | Verdict |
 |---|---|---|---|---|
-| 2026-12-31 | 1 PM to 4 PM | 75 (57 to 99) |  | ⏳ Waiting |
+| 2027-01-01 | 2 PM to 5 PM | 90 (72 to 114) |  | ⏳ Waiting |
+| 2026-12-31 | 1 PM to 4 PM | 85 (67 to 109) |  | ⏳ Waiting |
 | 2026-12-30 | 1 PM to 4 PM | 76 (58 to 100) |  | ⏳ Waiting |
 | 2026-12-29 | 2 PM to 5 PM | 109 (67 to 177) |  | ⏳ Waiting |
 | 2026-12-28 | 1 PM to 4 PM | 117 (74 to 185) |  | ⏳ Waiting |
