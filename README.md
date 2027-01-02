@@ -2,18 +2,19 @@
 
 Written automatically every day. Each forecast is frozen at 5 am, then graded against the Rajbansi Nagar station about three days later. "Right" means the suggested 3 hours had less PM2.5 than the 5 am to 9 pm average.
 
-**Score so far: right on 3 of 8 days. Always going out 1 to 4 PM: 3 of 8.**
+**Score so far: right on 4 of 9 days. Always going out 1 to 4 PM: 4 of 9.**
 
-Recorded AQI fell inside the forecast range on 5 of 6 days.
+Recorded AQI fell inside the forecast range on 6 of 7 days.
 
 | Day | Suggested | Forecast AQI | Recorded AQI | Verdict |
 |---|---|---|---|---|
-| 2027-01-03 | 2 PM to 5 PM | 145 (102 to 213) |  | ⏳ Waiting |
+| 2027-01-04 | 1 PM to 4 PM | 145 (103 to 213) |  | ⏳ Waiting |
+| 2027-01-03 | 2 PM to 5 PM | 149 (107 to 217) |  | ⏳ Waiting |
 | 2027-01-02 | 2 PM to 5 PM | 124 (82 to 192) |  | ⏳ Waiting |
 | 2027-01-01 | 2 PM to 5 PM | 91 (73 to 115) |  | ⏳ Waiting |
 | 2026-12-31 | 1 PM to 4 PM | 85 (67 to 109) |  | ⏳ Waiting |
 | 2026-12-30 | 1 PM to 4 PM | 76 (58 to 100) |  | ⏳ Waiting |
-| 2026-12-29 | 2 PM to 5 PM | 109 (67 to 177) |  | ⏳ Waiting |
+| 2026-12-29 | 2 PM to 5 PM | 109 (67 to 177) | 150 | ✅ Right: air was 11% cleaner than the day's average |
 | 2026-12-28 | 1 PM to 4 PM | 117 (74 to 185) | 161 | ❌ Wrong: air was 6% dirtier than the day's average |
 | 2026-12-27 | 1 PM to 4 PM | 141 (98 to 209) |  | ✅ Right: air was 8% cleaner than the day's average |
 | 2026-12-26 | 1 PM to 4 PM | 152 (109 to 220) |  | ⏳ Waiting |
